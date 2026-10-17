@@ -28,7 +28,8 @@ class _Store:
     def __init__(self, run_dir: Path, sources: list[str]):
         self.frames, self.steer, self.speed = {}, {}, {}
         for s in sorted(set(sources)):
-            seg, _ = load_npz(s)
+            # bundles store paths relative to the run dir, so they can be copied anywhere
+            seg, _ = load_npz(s if Path(s).exists() else run_dir / s)
             fr = np.load(run_dir / "frames" / f"{clean_id(s)}.npy", mmap_mode="r")
             n = min(len(fr), len(seg))
             self.frames[s], self.steer[s], self.speed[s] = fr, seg.steer_deg[:n], seg.speed_mps[:n]
@@ -115,6 +116,30 @@ def evaluate_model(model, store: _Store, test_windows, device, batch=512) -> dic
             "n_test": len(errs), "n_curve": len(curve), "n_straight": len(straight)}
 
 
+MODEL_CONFIG = {"architecture": "resnet18-9ch+speed", "context_frames": CTX,
+                "frame_shape": [120, 160, 3], "steer_scale_deg": STEER_SCALE,
+                "speed_scale_mps": 30.0, "input_range": "uint8 RGB -> x/127.5-1"}
+
+
+def save_weights(model, out_dir: Path, metrics: dict) -> Path:
+    """Weights (safetensors when available, else a torch state dict) + config + metrics."""
+    import torch
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    state = {k: v.detach().cpu().contiguous() for k, v in model.state_dict().items()}
+    try:
+        from safetensors.torch import save_file
+        path = out_dir / "model.safetensors"
+        save_file(state, str(path))
+    except ImportError:
+        path = out_dir / "pytorch_model.bin"
+        torch.save(state, path)
+    (out_dir / "config.json").write_text(json.dumps(MODEL_CONFIG, indent=1))
+    (out_dir / "metrics.json").write_text(json.dumps(
+        {k: v for k, v in metrics.items() if k != "log"}, indent=1, default=str))
+    return path
+
+
 def run(run_dir: Path, *, arm: str, state: str, seed: int = 0, steps: int = 3000,
         batch: int = 256, lr: float = 3e-4, device: str = "auto", workers: int = 8,
         results_root: str = "results") -> dict:
@@ -152,6 +177,7 @@ def run(run_dir: Path, *, arm: str, state: str, seed: int = 0, steps: int = 3000
     out = {"run": run_dir.name, "arm": arm, "state": state, "seed": seed, "steps": steps,
            "batch": batch, "train_windows": len(train_w), "seconds": time.time() - t0,
            "device": str(dev), **metrics, "log": log}
+    out["weights"] = str(save_weights(model, run_dir / "models" / f"{arm}_{state}_s{seed}", out))
     path = Path(results_root) / run_dir.name / "runs" / f"{arm}_{state}_s{seed}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=1))

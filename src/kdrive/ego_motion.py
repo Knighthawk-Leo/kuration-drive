@@ -16,6 +16,7 @@ Per window outputs (scalars, usable by ``.filter``/``.bin``/``.sample``):
   ego_lag_s      lag of that best r (+ = action logged late)  clock desync -> |lag| > 0
   ego_gain       least-squares slope state ~ action at zero lag
   ego_state_std  std of the observed yaw
+  ego_action_std std of the action-implied yaw (rad/s)          stuck sensor -> ~0
   ego_measured   1 if the window has enough turning to judge, else 0 (inconclusive)
 """
 from __future__ import annotations
@@ -25,7 +26,7 @@ import numpy as np
 from .comma import HZ
 
 OUTPUTS = ("ego_corr", "ego_peak_corr", "ego_lag_s", "ego_gain", "ego_state_std",
-           "ego_measured")
+           "ego_action_std", "ego_measured")
 # RAV4 (Chunk 1/2 car): wheelbase 2.66 m, steering ratio ~15.
 WHEELBASE_M = 2.66
 STEER_RATIO = 15.0
@@ -94,7 +95,8 @@ def window_scores(state: np.ndarray, act_ext: np.ndarray, offset: int, *,
     if ok.sum() >= 5 and np.var(act[ok]) > 1e-12:
         gain = float(np.polyfit(act[ok], state[ok], 1)[0])
     return {"ego_corr": corr0, "ego_peak_corr": float(best_r), "ego_lag_s": best_lag / hz,
-            "ego_gain": gain, "ego_state_std": s_std, "ego_measured": measured}
+            "ego_gain": gain, "ego_state_std": s_std, "ego_action_std": a_std,
+            "ego_measured": measured}
 
 
 # ----------------------------------------------------------------------------- optical flow

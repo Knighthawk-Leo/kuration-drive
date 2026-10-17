@@ -1,23 +1,53 @@
 #!/usr/bin/env bash
 # Fan arm x seed training runs over the GPUs: PER_GPU runs share each card (48 GB is plenty).
 #   RUN=chunk1 GPUS=4 PER_GPU=2 STEPS=3000 src/scripts/launch_training.sh
-set -euo pipefail
+# Finished runs (results JSON present) are skipped, so re-running only redoes failed/missing ones.
+# One failed run never stops the others; failures are listed (with log tails) at the end.
+set -uo pipefail
+# The container runs as the host UID, which has no /etc/passwd entry in the image. torch asks for the
+# username when it builds its compile-cache path (getpass.getuser -> KeyError); give it one.
+export USER=${USER:-kdrive} LOGNAME=${LOGNAME:-kdrive}
+export TORCHINDUCTOR_CACHE_DIR=${TORCHINDUCTOR_CACHE_DIR:-/tmp/torchinductor}
 RUN=${RUN:-chunk1}; STATE=${STATE:-video}; GPUS=${GPUS:-4}; PER_GPU=${PER_GPU:-2}
 STEPS=${STEPS:-3000}; SEEDS=${SEEDS:-"0 1 2"}; ARMS=${ARMS:-"random filter_only balance_only curated"}
 LOADER=${LOADER_WORKERS:-6}
 mkdir -p logs
-slots=$((GPUS * PER_GPU)); i=0; pids=()
+slots=$((GPUS * PER_GPU)); i=0
+declare -A name_of=()
+failed=()
+
+reap_one() {   # wait for any one run to finish and record its outcome
+  local pid
+  wait -n -p pid
+  local code=$?
+  if (( code != 0 )); then failed+=("${name_of[$pid]} (exit $code)"); fi
+  echo "finished ${name_of[$pid]} (exit $code)"
+  unset "name_of[$pid]"
+}
+
 for seed in $SEEDS; do
   for arm in $ARMS; do
     out="results/${RUN}/runs/${arm}_${STATE}_s${seed}.json"
     if [[ -f "$out" ]]; then echo "skip $arm s$seed (done)"; continue; fi
+    while (( ${#name_of[@]} >= slots )); do reap_one; done
     gpu=$((i % GPUS))
-    echo "launch $arm seed $seed on GPU $gpu"
+    log="logs/${RUN}_${arm}_s${seed}.log"
+    echo "launch $arm seed $seed on GPU $gpu -> $log"
     CUDA_VISIBLE_DEVICES=$gpu python src/main.py train --run "$RUN" --state "$STATE" --arm "$arm" \
-      --seed "$seed" --steps "$STEPS" --loader-workers "$LOADER" > "logs/${RUN}_${arm}_s${seed}.log" 2>&1 &
-    pids+=($!); i=$((i + 1))
-    if (( ${#pids[@]} >= slots )); then wait "${pids[0]}"; pids=("${pids[@]:1}"); fi
+      --seed "$seed" --steps "$STEPS" --loader-workers "$LOADER" > "$log" 2>&1 &
+    name_of[$!]="${arm}_s${seed}"
+    i=$((i + 1))
   done
 done
-wait
+while (( ${#name_of[@]} > 0 )); do reap_one; done
+
+if (( ${#failed[@]} )); then
+  echo "FAILED runs: ${failed[*]}"
+  for f in "${failed[@]}"; do
+    n=${f%% *}
+    echo "----- logs/${RUN}_${n}.log (last 25 lines)"
+    tail -25 "logs/${RUN}_${n}.log"
+  done
+  exit 1
+fi
 echo "all training runs finished"

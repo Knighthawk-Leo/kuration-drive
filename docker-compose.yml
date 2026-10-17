@@ -1,30 +1,75 @@
-# Everything runs in containers; the repo is bind-mounted (pwd -> /workspace), so edits are live.
-#   docker compose build                    # once (or when dependencies change)
-#   docker compose run --rm dev make demo   # laptop pipeline on the demo parquet
-#   docker compose up web                   # Curation Explorer on http://localhost:8000
-x-kdrive: &kdrive
-  build:
-    context: .
-    dockerfile: docker/Dockerfile
-    args:
-      TORCH_INDEX: ${TORCH_INDEX:-https://download.pytorch.org/whl/cpu}
-  image: kdrive:${KDRIVE_TAG:-cpu}
-  working_dir: /workspace
-  user: "${UID:-1000}:${GID:-1000}"
-  volumes:
-    - .:/workspace
-    - ${DATA_DIR:-./data}:/workspace/data
-  environment:
-    KDRIVE_RUN: ${KDRIVE_RUN:-demo}
-  shm_size: 4gb
+# Laptop / control plane: everything that does not need a GPU. Code is bind-mounted everywhere.
+#   docker compose build                 # api, agent, worker images (rebuild only for new deps)
+#   docker compose up -d                 # postgres, redis, api (:8000), agent
+#   open http://localhost:8000           # sign up, add a source, watch it run
+#   docker compose run --rm dev make demo   # the original CLI pipeline still works
+# The agent starts kdrive-worker:cpu containers on demand (one per job), up to CPU_SLOTS at once.
+x-env: &env
+  DATABASE_URL: postgresql+psycopg://kdrive:kdrive@postgres:5432/kdrive
+  REDIS_URL: redis://redis:6379/0
+  STORAGE_ROOT: /workspace/storage
+  JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-this-is-32-bytes-long}
+  FERNET_KEY: ${FERNET_KEY:-}
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: kdrive, POSTGRES_PASSWORD: kdrive, POSTGRES_DB: kdrive}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "kdrive"], interval: 2s, retries: 30}
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+
+  api:
+    build: {context: ., dockerfile: docker/api.Dockerfile}
+    image: kdrive-api:latest
+    user: "${UID:-1000}:${GID:-1000}"
+    environment: *env
+    volumes: [".:/workspace"]
+    ports: ["${WEB_PORT:-8000}:8000"]
+    depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_started}}
+
+  agent:
+    build: {context: ., dockerfile: docker/agent.Dockerfile}
+    image: kdrive-agent:latest
+    environment:
+      <<: *env
+      HOST_REPO: ${PWD}                     # host path, mounted into every worker container
+      DOCKER_NETWORK: kuration-drive_default
+      WORKER_IMAGE_CPU: kdrive-worker:cpu
+      AGENT_QUEUES: cpu
+      NODE_NAME: ${NODE_NAME:-laptop}
+      CPU_SLOTS: ${CPU_SLOTS:-4}
+      USER_QUOTA: ${USER_QUOTA:-4}
+      WORKER_UID: ${UID:-1000}
+      WORKER_GID: ${GID:-1000}
+    volumes: [".:/workspace", "/var/run/docker.sock:/var/run/docker.sock"]
+    depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_started}}
+
+  # Build-only definition of the task-executor image the agent starts; also the CLI container.
+  worker:
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile
+      args: {TORCH_INDEX: "https://download.pytorch.org/whl/cpu"}
+    image: kdrive-worker:cpu
+    profiles: [build]
+
   dev:
-    <<: *kdrive
+    image: kdrive-worker:cpu
+    profiles: [cli]
+    working_dir: /workspace
+    user: "${UID:-1000}:${GID:-1000}"
+    environment: {KDRIVE_RUN: "${KDRIVE_RUN:-demo}", USER: kdrive,
+                  TORCHINDUCTOR_CACHE_DIR: /tmp/torchinductor, <<: *env}
+    volumes: [".:/workspace", "${DATA_DIR:-./data}:/workspace/data"]
+    shm_size: 4gb
     stdin_open: true
     tty: true
-  web:
-    <<: *kdrive
-    command: uvicorn kdrive.webapp:app --host 0.0.0.0 --port 8000 --reload --reload-dir src
-    ports:
-      - "${WEB_PORT:-8000}:8000"
+
+volumes:
+  pgdata:
+  redisdata:

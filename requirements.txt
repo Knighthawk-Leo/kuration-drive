@@ -10,3 +10,8 @@ matplotlib>=3.8
 fastapi>=0.110
 uvicorn>=0.29
 pytest>=8
+# platform (api / agent / worker); the native demo does not need a database
+sqlalchemy>=2.0
+argon2-cffi>=23
+pyjwt>=2.8
+cryptography>=42

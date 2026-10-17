@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from .pipelines import ARMS
-from .plotstyle import ACCENT, ARM_COLORS, MUTED, TEXT, apply
+from .plotstyle import ARM_COLORS, CHART, MUTED, TEXT, apply
 
 
 def _read_csv(path: Path) -> list[dict]:
@@ -69,7 +69,7 @@ def charts(res_dir: Path, state: str, det, comp, ab) -> list[str]:
     if det:
         fig, ax = plt.subplots(figsize=(7, 3.4))
         labels = [d["group"].split(" (")[0] for d in det]
-        cols = [MUTED if d["group"].startswith("clean") else ACCENT for d in det]
+        cols = [CHART["grey"] if d["group"].startswith("clean") else CHART["green"] for d in det]
         _bar(ax, labels, [100 * d["rate"] for d in det], cols, fmt="{:.0f}%")
         ax.set_ylabel("% segments flagged INCONSISTENT")
         ax.set_title(f"Fault detection ({state}): grey = false alarms, green = recall")

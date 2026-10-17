@@ -84,6 +84,13 @@ def main(argv=None) -> int:
     p = cmd("evaluate", "aggregate results into CSVs and charts")
     p.add_argument("--state", choices=["imu", "video"])
 
+    p = cmd("publish", "publish the best seed of an arm to Hugging Face (only if the gate passes)")
+    p.add_argument("--repo", required=True, help="e.g. your-user/kuration-drive-steer-curated")
+    p.add_argument("--arm", default="curated")
+    p.add_argument("--state", choices=["imu", "video"])
+    p.add_argument("--private", action="store_true")
+    p.add_argument("--force", action="store_true", help="publish even if the gate fails")
+
     p = cmd("demo", "laptop end-to-end: download demo parquet, ingest, features, arms")
     p.add_argument("--workers", type=int, default=1)
 
@@ -128,6 +135,33 @@ def main(argv=None) -> int:
     elif a.cmd == "evaluate":
         from kdrive import evaluate
         evaluate.run(run_dir, pl.state_kind(run_dir, a.state))
+    elif a.cmd == "publish":
+        import csv
+        import json as _json
+
+        from kdrive import publish
+        state = pl.state_kind(run_dir, a.state)
+        res = Path("results") / a.run
+        with (res / f"steering_ab_{state}.csv").open() as fh:
+            ab = list(csv.DictReader(fh))
+        g = publish.gate(ab, arm=a.arm)
+        print(f"[publish] gate: {g}")
+        if not g["passed"] and not a.force:
+            print("[publish] not publishing: curated is not clearly better than random.")
+            return 2
+        token = os.environ.get("HF_TOKEN")
+        if not token:
+            raise SystemExit("set HF_TOKEN (a write token) in the environment")
+        best = publish.best_seed(res, a.arm, state)
+        model_dir = Path(best["weights"]).parent
+        cfg = Path("src/configs/arms") / f"{a.run}_{a.arm}_{state}.json"
+        card = publish.model_card(a.repo, best, gate_result=g, ab_rows=ab,
+                                  recipe=_json.loads(cfg.read_text()) if cfg.exists() else None)
+        extra = {"steering_ab.csv": res / f"steering_ab_{state}.csv"}
+        if (res / f"steering_ab_{state}.png").exists():
+            extra["steering_ab.png"] = res / f"steering_ab_{state}.png"
+        print("[publish]", publish.publish_folder(model_dir, a.repo, token, card,
+                                                  private=a.private, extra_files=extra))
     elif a.cmd == "demo":
         from kdrive import evaluate, ingest
         ensure_demo_data()

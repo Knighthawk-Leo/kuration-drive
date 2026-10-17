@@ -8,3 +8,6 @@ results/runs/
 kuration-sdk-private-release/docs/
 kuration-sdk-private-release/examples/
 kuration-sdk-private-release/tests/
+storage/
+bundles/
+*.tgz

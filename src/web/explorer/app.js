@@ -1,13 +1,19 @@
-/* Curation Explorer: vanilla JS + Chart.js over the kdrive.webapp API. */
+/* Curation Explorer: vanilla JS + Chart.js over the kdrive.webapp API (CLI runs). */
+// Served standalone at / or mounted under /explorer/ by the platform: keep every URL relative.
+const BASE = location.pathname.replace(/\/(index\.html)?$/, "");
+// Colors come from the Ikshana tokens in styles.css, so charts follow the light/dark theme.
+const tok = (name, a = 1) => `hsl(${getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim()} / ${a})`;
 const C = {
-  accent: "#4ecca3", text: "#eeeeee", muted: "#9aa1a9", grid: "#393e46", bg: "#232931",
-  info: "#7fb3d5", warn: "#e8b04b", danger: "#ff6b6b",
-  arms: { random: "#9aa1a9", filter_only: "#7fb3d5", balance_only: "#e8b04b", curated: "#4ecca3", "(whole pool)": "#5d646d" },
-  faults: { none: "#4ecca3", "shift_0.25s": "#7fb3d5", "shift_0.5s": "#5b8fc7", "shift_1.0s": "#3c6aa6", sign_flip: "#ff6b6b", stuck: "#e8b04b" },
+  accent: tok("chart-1"), text: tok("foreground"), muted: tok("muted-foreground"), grid: tok("border"), bg: tok("card"),
+  info: tok("chart-2"), warn: tok("chart-3"), danger: tok("chart-5"),
+  arms: { random: tok("chart-muted"), filter_only: tok("chart-2"), balance_only: tok("chart-4"), curated: tok("chart-1"), "(whole pool)": tok("border") },
+  faults: { none: tok("chart-3"), "shift_0.25s": tok("chart-2", .45), "shift_0.5s": tok("chart-2", .7), "shift_1.0s": tok("chart-2"), sign_flip: tok("chart-5"), stuck: tok("chart-4") },
 };
 Chart.defaults.color = C.muted;
 Chart.defaults.borderColor = C.grid;
-Chart.defaults.font.family = "Urbanist, sans-serif";
+Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+Chart.defaults.font.size = 11.5;
+Chart.defaults.plugins.legend.labels.boxWidth = 10;
 
 const S = { runs: [], run: null, state: null, summary: null, segments: [], selected: null, fault: "none", th: null, tuned: null, charts: {} };
 const $ = (sel) => document.querySelector(sel);
@@ -49,7 +55,7 @@ showView(location.hash.slice(1));
 
 /* ---------------- boot ---------------- */
 async function init() {
-  try { S.runs = await api("/api/runs"); } catch (e) { toast(e.message); return; }
+  try { S.runs = await api(`${BASE}/api/runs`); } catch (e) { toast(e.message); return; }
   const sel = $("#run");
   if (!S.runs.length) { $("#run-card").innerHTML = `<div class="empty">No runs yet.<code>docker compose run --rm dev make demo</code></div>`; return; }
   sel.innerHTML = S.runs.map((r) => `<option value="${esc(r.run)}">${esc(r.run)} · ${r.segments} seg${r.video ? " · video" : ""}</option>`).join("");
@@ -70,7 +76,7 @@ function selectRun(run) {
 }
 async function loadAll() {
   if (!S.state) { $("#run-card").innerHTML = `<div class="empty">This run has no scored windows yet.<code>python src/main.py features --run ${esc(S.run)}</code></div>`; return; }
-  S.summary = await api(`/api/${S.run}/summary?state=${S.state}`).catch(() => null);
+  S.summary = await api(`${BASE}/api/${S.run}/summary?state=${S.state}`).catch(() => null);
   renderOverview();
   await Promise.all([loadSegments(), loadFaults(true), renderArms()]);
 }
@@ -86,11 +92,11 @@ function renderOverview() {
   const th = s.thresholds || {};
   const fc = s.flow_calibration;
   $("#run-card").innerHTML = `
-    <h3>Run <span class="accent">${esc(s.run)}</span></h3>
-    <div class="kv"><span>segments <b>${s.segments}</b></span><span>routes <b>${s.routes}</b></span><span>state <b>${s.state === "video" ? "optical flow" : "IMU gyro"}</b></span><span>video <b>${s.video ? "yes" : "no"}</b></span></div>
-    <p class="muted" style="margin-bottom:6px">Thresholds, tuned on clean training-pool segments only (target ${pct(th.target_far)} false alarms):</p>
-    <div class="kv"><span>τ<sub>corr</sub> <b>${fmt(th.tau_corr)}</b></span><span>τ<sub>lag</sub> <b>${fmt(th.tau_lag)} s</b></span><span>baseline lag <b>${fmt(th.lag_center)} s</b></span><span>min measured <b>${th.min_measured ?? "—"}</b></span></div>
-    ${fc ? `<p class="muted" style="margin:0">Flow calibration: band <b>${esc(fc.band_name)}</b>, sign ${fc.flow_sign > 0 ? "+" : "−"}, ${fmt(fc.px_per_rad, 0)} px/s per rad/s.</p>` : ""}`;
+    <div class="kv" style="margin:0"><span>run <b>${esc(s.run)}</b></span><span>segments <b>${s.segments}</b></span><span>routes <b>${s.routes}</b></span>
+      <span>state signal <b>${s.state === "video" ? "optical flow" : "IMU gyro"}</b></span>
+      <span title="tuned on clean training-pool segments only, target ${pct(th.target_far)} false alarms">τ<sub>corr</sub> <b>${fmt(th.tau_corr)}</b></span>
+      <span>τ<sub>lag</sub> <b>${fmt(th.tau_lag)} s</b></span><span>baseline lag <b>${fmt(th.lag_center)} s</b></span><span>min measured <b>${th.min_measured ?? "—"}</b></span>
+      ${fc ? `<span>flow band <b>${esc(fc.band_name)}</b></span><span>flow scale <b>${fmt(fc.px_per_rad, 0)} px/s per rad/s</b></span>` : ""}</div>`;
   const comp = Object.fromEntries((s.arm_composition || []).map((c) => [c.arm, c]));
   const ab = Object.fromEntries((s.steering_ab || []).map((c) => [c.arm, c]));
   const tiles = [
@@ -107,7 +113,7 @@ function renderOverview() {
   $("#tiles").innerHTML = tiles.map(([l, v, sub]) => `<div class="card stat"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${sub}</div></div>`).join("");
   const imgs = [...(s.charts || [])];
   if (fc) imgs.unshift("operator_validation.png");
-  $("#overview-charts").innerHTML = imgs.map((c) => `<div class="card"><img class="chart" src="/results/${S.run}/${c}" alt="${c}"></div>`).join("");
+  $("#overview-charts").innerHTML = imgs.map((c) => `<div class="card"><img class="chart" src="${BASE}/results/${S.run}/${c}" alt="${c}"></div>`).join("");
 }
 
 /* ---------------- segments ---------------- */
@@ -118,7 +124,7 @@ async function loadSegments() {
   faultSel.value = S.fault;
   faultSel.onchange = () => { S.fault = faultSel.value; loadSegments(); };
   const th = S.th || {};
-  const data = await api(`/api/${S.run}/segments?${q({ state: S.state, fault: S.fault, tau_corr: th.tau_corr, tau_lag: th.tau_lag, min_measured: th.min_measured })}`).catch((e) => { toast(e.message); return null; });
+  const data = await api(`${BASE}/api/${S.run}/segments?${q({ state: S.state, fault: S.fault, tau_corr: th.tau_corr, tau_lag: th.tau_lag, min_measured: th.min_measured })}`).catch((e) => { toast(e.message); return null; });
   if (!data) return;
   S.segments = data.segments;
   const tb = $("#seg-table tbody");
@@ -137,7 +143,7 @@ async function selectSegment(id) {
   S.selected = id;
   document.querySelectorAll("#seg-table tbody tr").forEach((tr) => tr.classList.toggle("selected", tr.dataset.id === id));
   const g = S.segments.find((x) => x.id === id);
-  const tr = await api(`/api/${S.run}/segments/${encodeURIComponent(id)}/trace?${q({ state: S.state, fault: S.fault })}`).catch((e) => { toast(e.message); return null; });
+  const tr = await api(`${BASE}/api/${S.run}/segments/${encodeURIComponent(id)}/trace?${q({ state: S.state, fault: S.fault })}`).catch((e) => { toast(e.message); return null; });
   if (!tr || !g) return;
   const det = $("#seg-detail");
   det.innerHTML = `
@@ -168,13 +174,13 @@ async function selectSegment(id) {
     `<div title="${(w.start / 20).toFixed(0)}–${(w.end / 20).toFixed(0)} s · r=${fmt(w.ego_corr)} · lag=${fmt(w.ego_lag_s)} s" style="background:${w.ego_measured < 0.5 ? C.grid : w.ego_corr >= tau ? C.accent : C.danger}"></div>`).join("");
   const fb = $("#frame-box");
   if (tr.has_frames) {
-    fb.innerHTML = `<img id="frame-img" src="/api/${S.run}/segments/${encodeURIComponent(id)}/frame/0.jpg" alt="frame"><div class="control"><div class="top"><span>frame (160×120 cache)</span><b id="frame-t">0.0 s</b></div><input type="range" id="frame-slider" min="0" max="${tr.n_frames - 1}" value="0"></div>`;
+    fb.innerHTML = `<img id="frame-img" src="${BASE}/api/${S.run}/segments/${encodeURIComponent(id)}/frame/0.jpg" alt="frame"><div class="control"><div class="top"><span>frame (160×120 cache)</span><b id="frame-t">0.0 s</b></div><input type="range" id="frame-slider" min="0" max="${tr.n_frames - 1}" value="0"></div>`;
     $("#frame-slider").oninput = (e) => {
       const i = e.target.value; $("#frame-t").textContent = `${(i / 20).toFixed(1)} s`;
-      $("#frame-img").src = `/api/${S.run}/segments/${encodeURIComponent(id)}/frame/${i}.jpg`;
+      $("#frame-img").src = `${BASE}/api/${S.run}/segments/${encodeURIComponent(id)}/frame/${i}.jpg`;
     };
   } else {
-    fb.innerHTML = `<img src="/api/${S.run}/segments/${encodeURIComponent(id)}/preview.png" alt="first frame" onerror="this.remove()" style="image-rendering:auto">`;
+    fb.innerHTML = `<img src="${BASE}/api/${S.run}/segments/${encodeURIComponent(id)}/preview.png" alt="first frame" onerror="this.remove()" style="image-rendering:auto">`;
   }
 }
 
@@ -182,7 +188,7 @@ async function selectSegment(id) {
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 async function loadFaults(reset) {
   const th = reset ? {} : S.th || {};
-  const data = await api(`/api/${S.run}/faults?${q({ state: S.state, ...th })}`).catch((e) => { toast(e.message); return null; });
+  const data = await api(`${BASE}/api/${S.run}/faults?${q({ state: S.state, ...th })}`).catch((e) => { toast(e.message); return null; });
   if (!data) return;
   S.tuned = data.tuned;
   if (reset || !S.th) S.th = { tau_corr: data.thresholds.tau_corr, tau_lag: data.thresholds.tau_lag, min_measured: data.thresholds.min_measured };
@@ -199,7 +205,7 @@ async function loadFaults(reset) {
   else drawDistribution();
 }
 let DIST = null;
-async function loadDistribution() { DIST = await api(`/api/${S.run}/distribution?state=${S.state}`).catch(() => null); drawDistribution(); }
+async function loadDistribution() { DIST = await api(`${BASE}/api/${S.run}/distribution?state=${S.state}`).catch(() => null); drawDistribution(); }
 function drawDistribution() {
   if (!DIST) return;
   const edges = Array.from({ length: 31 }, (_, i) => -1 + i * (2 / 30));
@@ -222,7 +228,7 @@ function drawDistribution() {
       const x = ch.scales.x; const px = x.left + ((tau + 1) / 2) * (x.right - x.left);
       const ctx = ch.ctx; ctx.save(); ctx.strokeStyle = C.text; ctx.setLineDash([4, 4]); ctx.beginPath();
       ctx.moveTo(px, ch.chartArea.top); ctx.lineTo(px, ch.chartArea.bottom); ctx.stroke();
-      ctx.fillStyle = C.text; ctx.font = "12px Urbanist"; ctx.fillText(`τ = ${tau.toFixed(2)}`, px + 4, ch.chartArea.top + 12); ctx.restore();
+      ctx.fillStyle = C.text; ctx.font = "500 11.5px Inter, sans-serif"; ctx.fillText(`τ = ${tau.toFixed(2)}`, px + 4, ch.chartArea.top + 12); ctx.restore();
     } }],
   });
 }

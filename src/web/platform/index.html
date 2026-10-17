@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuration Drive</title>
+  <script>try { const t = localStorage.getItem("kdrive-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21 10.5 3M18 21 13.5 3"/><path d="M12 7v2M12 13v2M12 19v1"/></symbol>
+      <symbol id="i-sources" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+      <symbol id="i-health" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+      <symbol id="i-recipes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+      <symbol id="i-datasets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+      <symbol id="i-models" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+      <symbol id="i-cluster" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ================= AUTH ================= -->
+  <div id="auth" class="auth-wrap" style="display:none">
+    <div class="card auth-card">
+      <div class="brand"><svg class="mark"><use href="#i-mark"/></svg><span class="wm">Kuration</span><span class="sep"></span><span class="prod">Drive</span></div>
+      <h1 id="auth-title">Log in</h1>
+      <p class="lede">Driving-data health checks, dataset recipes and builds.</p>
+      <form class="form" id="auth-form">
+        <label>Email <input type="email" id="auth-email" autocomplete="username" required></label>
+        <label>Password <input type="password" id="auth-password" autocomplete="current-password" required minlength="8"></label>
+        <div class="error" id="auth-error"></div>
+        <button class="btn" type="submit" id="auth-submit">Log in</button>
+      </form>
+      <div class="auth-switch" id="auth-switch">No account? <a id="auth-toggle">Sign up</a></div>
+    </div>
+  </div>
+
+  <!-- ================= APP ================= -->
+  <div id="app" style="display:none">
+    <header class="hdr">
+      <a class="brand" href="#sources"><svg class="mark"><use href="#i-mark"/></svg><span class="wm">Kuration</span><span class="sep"></span><span class="prod">Drive</span></a>
+      <nav class="navc" aria-label="Sections">
+        <button class="ni active" data-view="sources"><svg class="ic"><use href="#i-sources"/></svg>Sources</button>
+        <button class="ni" data-view="health"><svg class="ic"><use href="#i-health"/></svg>Health</button>
+        <button class="ni" data-view="recipes"><svg class="ic"><use href="#i-recipes"/></svg>Recipes</button>
+        <button class="ni" data-view="datasets"><svg class="ic"><use href="#i-datasets"/></svg>Datasets</button>
+        <button class="ni" data-view="models"><svg class="ic"><use href="#i-models"/></svg>Models</button>
+        <button class="ni" data-view="cluster"><svg class="ic"><use href="#i-cluster"/></svg>Cluster</button>
+      </nav>
+      <div class="hdr-r">
+        <span class="status-chip" title="live updates over WebSocket"><span class="live-dot" id="live-dot"></span><span id="live-label">Offline</span></span>
+        <a class="btn ghost" href="/explorer/" title="Results of CLI runs, such as the A6000 chunk1 run"><svg class="ic"><use href="#i-terminal"/></svg>CLI runs</a>
+        <button class="ibtn" id="theme-toggle" aria-label="Toggle dark theme"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <span class="avatar" id="avatar" title=""></span>
+        <button class="ibtn" id="logout" aria-label="Log out" title="Log out"><svg class="ic"><use href="#i-logout"/></svg></button>
+      </div>
+    </header>
+
+    <main>
+      <!-- SOURCES -->
+      <section class="view active" id="view-sources">
+        <div class="section-head"><div><h2>Sources</h2><div class="sub">Driving logs you have added. Each source is split into per-segment jobs that run in parallel on worker containers.</div></div></div>
+        <div class="split">
+          <div class="card flush">
+            <div class="panel-h"><h3><svg class="ic"><use href="#i-plus"/></svg>Add a source</h3></div>
+            <form class="form panel-b" id="source-form">
+              <label>Name <input type="text" id="src-name" value="comma2k19 demo" required></label>
+              <label>Kind
+                <select id="src-kind">
+                  <option value="comma2k19-parquet">comma2k19 demo parquet (64 segments, logs only)</option>
+                  <option value="comma2k19-zip">comma2k19 chunk zip (video + logs)</option>
+                </select>
+              </label>
+              <label>Location <input type="text" id="src-uri" value="data/comma2k19/data/demo-*.parquet"></label>
+              <div class="row zip-only" style="display:none">
+                <label>Routes <input type="number" id="src-routes" min="1" value="4"></label>
+                <label>Segments per route <input type="number" id="src-per-route" min="1" value="3"></label>
+              </div>
+              <label class="check zip-only" style="display:none"><input type="checkbox" id="src-video" checked> Decode video (optical-flow state signal)</label>
+              <label class="check"><input type="checkbox" id="src-bench" checked> Run the fault bench (labelled faults, to measure detection)</label>
+              <div class="error" id="src-error"></div>
+              <div class="form-actions"><button class="btn" type="submit">Add and ingest</button></div>
+            </form>
+          </div>
+          <div class="card flush">
+            <div class="panel-h"><h3><svg class="ic"><use href="#i-sources"/></svg>Your sources</h3><span class="muted" id="source-count"></span></div>
+            <div class="panel-b"><div class="list" id="source-list"><div class="empty">No sources yet.</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HEALTH -->
+      <section class="view" id="view-health">
+        <div class="section-head">
+          <div><h2>Data health</h2><div class="sub">Per recording: do the logged actions match the observed motion, and if not, the likely cause.</div></div>
+          <label class="inline">Source <select id="health-source"></select></label>
+        </div>
+        <div class="grid cols-4" id="health-tiles"></div>
+        <div class="grid cols-2">
+          <div class="card flush"><div class="panel-h"><h3>Likely causes</h3><span class="muted">recordings</span></div><div class="panel-b"><div class="chart-box small"><canvas id="cause-chart"></canvas></div></div></div>
+          <div class="card flush"><div class="panel-h"><h3>Action lag over time</h3><span class="muted">per vehicle, median per recording</span></div><div class="panel-b"><div class="chart-box small"><canvas id="lag-chart"></canvas></div></div></div>
+        </div>
+        <div class="card flush" id="bench-card"></div>
+        <div class="split">
+          <div class="card flush"><div class="panel-h"><h3>Recordings</h3><span class="muted" id="health-count"></span></div>
+            <div class="table-wrap"><table id="health-table"><thead><tr><th>Segment</th><th>Split</th><th>Verdict</th><th>Likely cause</th><th class="num">r</th><th class="num">Lag s</th></tr></thead><tbody></tbody></table></div></div>
+          <div class="card flush"><div class="panel-h"><h3>Recording detail</h3></div><div class="panel-b" id="health-detail"><div class="empty">Select a recording</div></div></div>
+        </div>
+      </section>
+
+      <!-- RECIPES -->
+      <section class="view" id="view-recipes">
+        <div class="section-head"><div><h2>Recipes</h2><div class="sub">Describe the dataset you want. The preview shows its composition before anything is built.</div></div>
+          <label class="inline">Preview on <select id="recipe-source"></select></label></div>
+        <div class="split">
+          <div class="card flush">
+            <div class="panel-h"><h3><svg class="ic"><use href="#i-recipes"/></svg>Saved recipes</h3><button class="btn ghost small" id="recipe-new"><svg class="ic"><use href="#i-plus"/></svg>New</button></div>
+            <div class="panel-b"><div class="list" id="recipe-list"></div></div>
+          </div>
+          <div class="card flush">
+            <div class="panel-h"><h3>Recipe</h3></div>
+            <form class="form panel-b" id="recipe-form">
+              <div class="row">
+                <label>Name <input type="text" id="r-name" required></label>
+                <label>Use segments from <select id="r-split"><option value="pool">training routes</option><option value="all">all routes</option></select></label>
+              </div>
+              <div class="row">
+                <label>Size <select id="r-size-mode"><option value="fraction">fraction of pool</option><option value="windows">number of windows</option></select></label>
+                <label>Value <input type="number" id="r-size" step="any" min="0"></label>
+              </div>
+              <label class="check"><input type="checkbox" id="r-drop"> Drop recordings judged inconsistent</label>
+              <label><span>Drop single windows with r below <span class="hint">(blank = off)</span></span><input type="number" id="r-wcorr" step="0.05" min="-1" max="1"></label>
+              <div class="row">
+                <label>Mix <select id="r-mix"><option value="natural">natural (uniform random)</option><option value="stratified">stratified by turning</option></select></label>
+                <label>Yaw-rate edges, °/s <input type="text" id="r-edges" placeholder="0.5, 1, 2, 4"></label>
+              </div>
+              <div class="row">
+                <label class="check"><input type="checkbox" id="r-brake"> Own stratum: hard braking</label>
+                <label class="check"><input type="checkbox" id="r-lane"> Own stratum: lane changes</label>
+                <label class="check"><input type="checkbox" id="r-shards"> Write Kuration shards</label>
+              </div>
+              <div class="error" id="recipe-error"></div>
+              <div class="form-actions">
+                <button class="btn" type="submit">Save</button>
+                <button class="btn ghost" type="button" id="recipe-build">Build dataset</button>
+              </div>
+            </form>
+            <div class="panel-h" style="border-top:1px solid hsl(var(--border))"><h3>Preview</h3><span class="muted" id="preview-note"></span></div>
+            <div class="panel-b"><div class="chart-box small"><canvas id="preview-chart"></canvas></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DATASETS -->
+      <section class="view" id="view-datasets">
+        <div class="section-head"><div><h2>Datasets</h2><div class="sub">Built from a recipe by a Kuration pipeline: manifest, shards and datasheet.</div></div></div>
+        <div class="split">
+          <div class="card flush"><div class="panel-h"><h3><svg class="ic"><use href="#i-datasets"/></svg>All datasets</h3></div><div class="panel-b"><div class="list" id="dataset-list"><div class="empty">No datasets yet. Build one from a recipe.</div></div></div></div>
+          <div class="card flush"><div class="panel-h"><h3>Dataset detail</h3></div><div class="panel-b" id="dataset-detail"><div class="empty">Select a dataset</div></div></div>
+        </div>
+      </section>
+
+      <!-- MODELS -->
+      <section class="view" id="view-models">
+        <div class="section-head"><div><h2>Models</h2><div class="sub">Train on the A6000 from an exported bundle, upload the result here, and publish it to Hugging Face.</div></div></div>
+        <div class="split">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card flush">
+              <div class="panel-h"><h3>Upload a trained model</h3></div>
+              <form class="form panel-b" id="model-form">
+                <label>Name <input type="text" id="m-name" required placeholder="steer-curated-s0"></label>
+                <label>Trained on dataset <select id="m-dataset"><option value="">(none)</option></select></label>
+                <label><span>Archive <span class="hint">.tar or .tar.gz with weights, config.json, metrics.json</span></span><input type="file" id="m-file" required></label>
+                <div class="error" id="model-error"></div>
+                <div class="form-actions"><button class="btn" type="submit">Upload</button></div>
+              </form>
+            </div>
+            <div class="card flush">
+              <div class="panel-h"><h3>Hugging Face</h3><span class="muted" id="hf-state"></span></div>
+              <form class="form panel-b" id="hf-form">
+                <label><span>Write token <span class="hint">stored encrypted</span></span><input type="password" id="hf-token" placeholder="hf_..."></label>
+                <div class="form-actions"><button class="btn ghost" type="submit">Save token</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="card flush"><div class="panel-h"><h3><svg class="ic"><use href="#i-models"/></svg>Models</h3></div><div class="panel-b"><div class="list" id="model-list"><div class="empty">No models yet.</div></div></div></div>
+        </div>
+      </section>
+
+      <!-- CLUSTER -->
+      <section class="view" id="view-cluster">
+        <div class="section-head"><div><h2>Cluster</h2><div class="sub">Each node agent starts one worker container per job whenever it has free capacity.</div></div></div>
+        <div class="grid cols-4" id="nodes"></div>
+        <div class="card flush">
+          <div class="panel-h"><h3>Your jobs</h3><span class="muted">select a row for its log</span></div>
+          <div class="table-wrap"><table id="job-table"><thead><tr><th class="num">#</th><th>Type</th><th>Status</th><th>Progress</th><th>Node</th><th>Message</th><th></th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="card flush"><div class="panel-h"><h3>Log</h3><span class="muted mono" id="log-title"></span></div><div class="panel-b"><pre class="box" id="job-log">Select a job above.</pre></div></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/platform/app.js"></script>
+</body>
+</html>

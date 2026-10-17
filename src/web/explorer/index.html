@@ -3,46 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Curation Explorer · kuration-drive</title>
+  <title>Kuration Drive · CLI runs</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css">
+  <script>try { const t = localStorage.getItem("kdrive-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">kuration<span>·</span>drive</div>
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 21 10.5 3M18 21 13.5 3"/><path d="M12 7v2M12 13v2M12 19v1"/></svg><span class="wm">Kuration</span><span class="sep"></span><span class="prod">CLI runs</span></a>
     <nav class="tabs" id="tabs">
       <button class="tab active" data-view="overview">Overview</button>
       <button class="tab" data-view="segments">Segments</button>
       <button class="tab" data-view="faults">Fault detection</button>
       <button class="tab" data-view="arms">Arms &amp; training</button>
-      <button class="tab" data-view="architecture">Architecture</button>
     </nav>
     <div class="pickers">
-      <label class="inline">run <select id="run"></select></label>
-      <label class="inline">state <select id="state"></select></label>
+      <label class="inline">Run <select id="run"></select></label>
+      <label class="inline">State <select id="state"></select></label>
     </div>
   </header>
 
   <main>
     <!-- ================= OVERVIEW ================= -->
     <section class="view active" id="view-overview">
-      <div class="hero">
-        <div class="card">
-          <h1>Keep the clips where the car did what the logs say, and give rare manoeuvres a fair share.</h1>
-          <p class="muted">A Kuration SDK plugin for real driving logs (comma2k19). For every 2&nbsp;s window it compares the yaw rate <b>implied by the actions</b> (CAN steering + speed through a bicycle model) with the yaw rate <b>observed in the state</b> (camera optical flow, or the IMU gyro). Segments whose actions and motion disagree are filtered out, and the rest is stratified so curves, lane changes and braking are no longer drowned out by straight highway.</p>
-          <ol class="steps muted">
-            <li><b class="accent">drive/ego-motion</b> transform: per-window r, lag and gain between action yaw and observed yaw</li>
-            <li><b class="accent">drive/segment-verdict</b> filter: CONSISTENT / INCONSISTENT / INCONCLUSIVE per segment, thresholds tuned on clean data</li>
-            <li><b class="accent">drive/maneuver-balance</b>: equal windows per yaw-rate range plus rare-event strata</li>
-          </ol>
-        </div>
-        <div class="card" id="run-card"></div>
-      </div>
+      <div class="section-head"><div><h2>Overview</h2><div class="sub">Results of a CLI run: action-state consistency per segment (drive/ego-motion), fault detection on labelled faults, and the four equal-size training arms.</div></div></div>
+      <div class="card flush"><div class="panel-h"><h3>Run</h3></div><div class="panel-b" id="run-card"></div></div>
       <div class="grid cols-4" id="tiles"></div>
-      <div class="grid cols-2" style="margin-top:16px" id="overview-charts"></div>
+      <div class="grid cols-2" id="overview-charts"></div>
     </section>
 
     <!-- ================= SEGMENTS ================= -->
@@ -106,14 +95,8 @@
       </div>
       <div class="card" style="margin-top:16px"><div class="table-wrap"><table id="comp-table"><thead><tr><th>arm</th><th class="num">windows</th><th class="num">faulty %</th><th class="num">curve %</th><th class="num">lane change %</th><th class="num">hard brake %</th><th class="num">mean |yaw| °/s</th></tr></thead><tbody></tbody></table></div></div>
     </section>
-
-    <!-- ================= ARCHITECTURE ================= -->
-    <section class="view" id="view-architecture">
-      <div class="section-head"><div><h2>Architecture</h2><div class="muted">Where each piece runs and which parts are new SDK components.</div></div></div>
-      <div class="arch"><img src="/architecture.svg" alt="kuration-drive architecture diagram"></div>
-    </section>
   </main>
   <div class="toast" id="toast"></div>
-  <script src="/static/app.js"></script>
+  <script src="static/explorer/app.js"></script>
 </body>
 </html>

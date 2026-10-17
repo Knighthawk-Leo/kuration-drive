@@ -1,0 +1,20 @@
+  --primary-font: ClashDisplay-Bold;
+  --secondary-font: Urbanist;
+
+  /* FONT WEIGHT */
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semi-bold: 600;
+  --font-bold: 700;
+  --font-extra-bold: 900;
+
+  /* COLORS */
+  --primary-color: #232931;
+  --secondary-color: #393e46;
+  --tertiary-color: #4ecca3;
+  --quad-color: #eeeeee;
+
+  /* z-index */
+  --z-tooltip: 10;
+  --z-fixed: 100;
+  --z-modal: 1000;

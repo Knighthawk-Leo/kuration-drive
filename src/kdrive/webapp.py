@@ -23,6 +23,7 @@ from .ego_motion import action_yaw
 
 ROOT = Path(os.environ.get("KDRIVE_ROOT", Path(__file__).resolve().parents[2]))
 ART, RES, WEB = ROOT / "artifacts", ROOT / "results", ROOT / "src" / "web"
+EXPLORER = WEB / "explorer"
 
 app = FastAPI(title="kuration-drive · Curation Explorer")
 
@@ -211,14 +212,9 @@ def result_file(run: str, name: str):
     return FileResponse(p)
 
 
-@app.get("/architecture.svg")
-def architecture():
-    return FileResponse(ROOT / "docs" / "architecture.svg", media_type="image/svg+xml")
-
-
 @app.get("/")
 def index():
-    return FileResponse(WEB / "index.html")
+    return FileResponse(EXPLORER / "index.html")
 
 
 app.mount("/static", StaticFiles(directory=WEB), name="static")

@@ -11,3 +11,9 @@ __pycache__/
 .venv/
 # keep results small: CSV/PNG/JSON only
 results/**/*.npy
+
+# platform runtime data
+storage/
+bundles/
+*-model.tgz
+*-light.tgz

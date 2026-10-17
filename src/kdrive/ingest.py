@@ -49,6 +49,23 @@ def _zip_worker(args):
     return seg, n_video
 
 
+def select_prefixes(prefixes: list[str], *, routes: int | None = None,
+                    per_route: int | None = None, limit: int | None = None) -> list[str]:
+    """Keep whole routes (so the route-level split stays meaningful), then cap per route."""
+    if routes:
+        keep = sorted({p.rsplit("/", 1)[0] for p in prefixes})[:routes]
+        prefixes = [p for p in prefixes if p.rsplit("/", 1)[0] in keep]
+    if per_route:
+        capped, seen = [], {}
+        for p in prefixes:
+            r = p.rsplit("/", 1)[0]
+            if seen.get(r, 0) < per_route:
+                capped.append(p)
+                seen[r] = seen.get(r, 0) + 1
+        prefixes = capped
+    return prefixes[:limit]
+
+
 def read_source(kind: str, src: str, run_dir: Path, *, limit: int | None, video: bool,
                 jobs: int, routes: int | None = None,
                 per_route: int | None = None) -> list[tuple[Segment, int | None]]:
@@ -60,19 +77,8 @@ def read_source(kind: str, src: str, run_dir: Path, *, limit: int | None, video:
         return [(comma.read_folder(d), None) for d in dirs[:limit]]
     if kind == "zip":
         from .remote_zip import open_zip
-        prefixes = comma.zip_segments(open_zip(src))
-        if routes:  # keep whole routes so the route-level split stays meaningful
-            keep = sorted({p.rsplit("/", 1)[0] for p in prefixes})[:routes]
-            prefixes = [p for p in prefixes if p.rsplit("/", 1)[0] in keep]
-        if per_route:
-            capped, seen = [], {}
-            for p in prefixes:
-                r = p.rsplit("/", 1)[0]
-                if seen.get(r, 0) < per_route:
-                    capped.append(p)
-                    seen[r] = seen.get(r, 0) + 1
-            prefixes = capped
-        prefixes = prefixes[:limit]
+        prefixes = select_prefixes(comma.zip_segments(open_zip(src)), routes=routes,
+                                   per_route=per_route, limit=limit)
         work = [(src, p, str(run_dir), video) for p in prefixes]
         if jobs > 1:
             with ProcessPoolExecutor(jobs) as ex:

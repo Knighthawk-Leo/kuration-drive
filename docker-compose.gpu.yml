@@ -1,10 +1,26 @@
-# A6000 server overlay:
-#   export TORCH_INDEX=https://download.pytorch.org/whl/cu128 KDRIVE_TAG=cuda DATA_DIR=/data/comma2k19
-#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml build
-#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml run --rm dev make server-all
+# A6000 host: GPU work only, separate from the laptop platform. Self-contained file.
+#   export UID; export GID=$(id -g)
+#   export TORCH_INDEX=https://download.pytorch.org/whl/cu128      # match your driver
+#   docker compose -f docker-compose.gpu.yml build
+#   docker compose -f docker-compose.gpu.yml run --rm dev make server-all GPUS=4 PER_GPU=2
+#   docker compose -f docker-compose.gpu.yml run --rm dev make train-bundle BUNDLE=dataset7
+# optional, data elsewhere: export DATA_DIR=/data/comma2k19 && mkdir -p $DATA_DIR && sudo chown $(id -u):$(id -g) $DATA_DIR
 services:
   dev:
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile
+      args: {TORCH_INDEX: "${TORCH_INDEX:-https://download.pytorch.org/whl/cu128}"}
+    image: kdrive-worker:cuda
+    working_dir: /workspace
+    user: "${UID:-1000}:${GID:-1000}"
+    environment: {KDRIVE_RUN: "${KDRIVE_RUN:-chunk1}", USER: kdrive,
+                  TORCHINDUCTOR_CACHE_DIR: /tmp/torchinductor}
+    volumes: [".:/workspace", "${DATA_DIR:-./data}:/workspace/data"]
     shm_size: 32gb
+    stdin_open: true
+    tty: true
+    profiles: []
     deploy:
       resources:
         reservations:

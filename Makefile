@@ -1,5 +1,7 @@
-# Run these INSIDE the container:  docker compose run --rm dev make <target>
-# (A6000:  docker compose -f docker-compose.yml -f docker-compose.gpu.yml run --rm dev make <target>)
+# Run these INSIDE a container:
+#   laptop CLI:  docker compose run --rm dev make <target>
+#   A6000 GPU:   docker compose -f docker-compose.gpu.yml run --rm dev make <target>
+# The platform itself (api, agent, postgres, redis) is `docker compose up -d`, not make.
 PY      ?= python src/main.py
 RUN     ?= chunk1
 ZIP     ?= data/Chunk_1.zip
@@ -10,7 +12,7 @@ STEPS   ?= 3000
 CHUNK1_URL = https://huggingface.co/datasets/commaai/comma2k19/resolve/main/raw_data/Chunk_1.zip
 
 .PHONY: help demo test web sample server-download server-prepare server-features server-train \
-        server-evaluate server-all server-pack smoke-train clean-run
+        server-evaluate server-all server-pack train-bundle smoke-train clean-run
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-17s %s\n",$$1,$$2}'
@@ -40,6 +42,10 @@ smoke-train: ## laptop: 40 CPU steps on the sample run, to check the training sc
 
 # ---------------------------------------------------------------- A6000 server
 server-download: ## download Chunk_1.zip (8.7 GB) into data/
+	@mkdir -p $(dir $(ZIP)) 2>/dev/null; test -w $(dir $(ZIP)) || { \
+	  echo "ERROR: $(dir $(ZIP)) is not writable by uid $$(id -u) inside the container."; \
+	  echo "On the HOST run:  export UID; export GID=\$$(id -g); sudo chown -R \$$(id -u):\$$(id -g) data"; \
+	  echo "(Docker creates a missing bind-mount folder as root.)"; exit 1; }
 	curl -L -C - --retry 5 -o $(ZIP) $(CHUNK1_URL)
 
 server-prepare: ## decode all ~188 segments to the 160x120 frame cache + faults (CPU, JOBS parallel)
@@ -59,6 +65,14 @@ server-evaluate: ## CSVs, charts and summary for the web UI
 	$(PY) evaluate --run $(RUN) --state video
 
 server-all: server-prepare server-features server-train server-evaluate ## everything above, in order
+
+BUNDLE ?= dataset1
+SEED   ?= 0
+train-bundle: ## GPU: train on a platform training bundle untarred in bundles/ -> $(BUNDLE)-model.tgz
+	$(PY) train --artifacts bundles --run $(BUNDLE) --arm $(BUNDLE) --state video --seed $(SEED) \
+	    --steps $(STEPS) --results bundles/results
+	tar czf $(BUNDLE)-model.tgz -C bundles/$(BUNDLE)/models $(BUNDLE)_video_s$(SEED)
+	@echo "upload $(BUNDLE)-model.tgz on the platform's Models page"
 
 server-pack: ## tarball of the run without the frame cache (~100 MB) to view in the laptop UI
 	tar czf $(RUN)-light.tgz --exclude='artifacts/$(RUN)/frames' artifacts/$(RUN) results/$(RUN) src/configs/arms
