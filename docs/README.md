@@ -29,7 +29,7 @@ The plugin uses only the SDK's extension points (one `kuration.plugins` entry po
 
 - Flow yaw against the gyro: pooled r = 0.89 over all 188 segments (horizon band).
 - Arms (3,052 windows each): faulty windows fall from 10.6% (random) to 0.3% (filter_only) and 0.9% (curated). Curves rise from 10.0% to 18.4%, lane changes from 5.7% to 14.3%, and braking from 1.2% to 2.3%.
-- Steering A/B: pending (re-running training; see below).
+- Steering A/B (ResNet-18, 3 seeds per arm, held-out routes): curve error falls from 6.62 ± 0.14° (random) to **5.38 ± 0.11° (curated, −19%)**. Overall error is unchanged (1.75° vs 1.73°). Error on straights rises from 1.02° to 1.31°, because curated training data has fewer straight windows.
 
 **Does the observed-state signal measure real motion?** Yes. On 12 real video segments, optical-flow yaw against the independent IMU gyro gives pooled **r = 0.96** (1 s means); the best band is the horizon strip and the sign is +1. Per segment, r ranges from 0.69 (night, low texture) to 0.999.
 
@@ -54,7 +54,18 @@ All misses but one (a stuck sensor) are INCONCLUSIVE segments, meaning nearly st
 
 The faulty windows left after filtering come from the INCONCLUSIVE segments described above.
 
-**Does curation train a better model?** *Pending the A6000 run* on Chunk 1 (about 188 segments with video): 4 arms × 3 seeds, steering MAE overall and on curves, mean ± std. The pipeline, launcher and a CPU smoke test are in place: `make server-all`.
+**Does curation train a better model?** Yes, where it was meant to. Each arm has the same size, the same steps and 3 seeds, and is scored on held-out Chunk 1 routes. Values are steering error in degrees:
+
+| arm | all windows | curves | straights |
+|---|---|---|---|
+| random | 1.75 ± 0.04 | 6.62 ± 0.14 | 1.02 ± 0.07 |
+| filter_only | 1.68 ± 0.05 | 5.90 ± 0.26 | 1.06 ± 0.03 |
+| balance_only | 1.84 ± 0.01 | 6.27 ± 0.33 | 1.27 ± 0.08 |
+| **curated** | 1.73 ± 0.05 | **5.38 ± 0.11** | 1.31 ± 0.05 |
+
+- **Filtering:** helps overall and on curves.
+- **Balancing a poisoned pool:** amplifies the corrupted turning windows and helps little.
+- **Filtering then balancing:** cuts curve error by 19%, ten times the seed spread, with no significant change overall. The trade-off is +0.29° on straights, from the smaller straight-road share.
 
 ## SDK gaps (details and fixes in [GAPS.md](GAPS.md))
 
