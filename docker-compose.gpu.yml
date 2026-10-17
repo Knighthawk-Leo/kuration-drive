@@ -21,10 +21,6 @@ services:
     stdin_open: true
     tty: true
     profiles: []
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
+    # `gpus: all` is honoured by `docker compose run` (deploy.resources reservations are not,
+    # on some Compose versions). Needs the NVIDIA Container Toolkit on the host.
+    gpus: all

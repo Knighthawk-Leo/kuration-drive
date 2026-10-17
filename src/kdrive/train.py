@@ -147,8 +147,15 @@ def run(run_dir: Path, *, arm: str, state: str, seed: int = 0, steps: int = 3000
     import torch
 
     torch.manual_seed(seed)
+    if device.startswith("cuda") and not torch.cuda.is_available():
+        raise SystemExit(
+            f"CUDA requested but torch {torch.__version__} (built for CUDA {torch.version.cuda}) sees "
+            "no GPU. Check `nvidia-smi` inside the container, that the compose file grants GPUs, "
+            "and that the torch wheel's CUDA version is supported by the host driver.")
     dev = torch.device("cuda" if device == "auto" and torch.cuda.is_available() else
                        ("cpu" if device == "auto" else device))
+    where = torch.cuda.get_device_name(dev) if dev.type == "cuda" else f"CPU ({torch.get_num_threads()} threads)"
+    print(f"[train {arm} s{seed}] device {dev} = {where}; torch {torch.__version__}", flush=True)
     train_w = pq.read_table(run_dir / "arms" / f"{arm}_{state}.parquet").to_pylist()
     test_w = [r for r in load_windows(run_dir, state)
               if r["kind"] == "clean" and r["split"] == "test"]

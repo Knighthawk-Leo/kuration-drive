@@ -12,6 +12,9 @@ RUN=${RUN:-chunk1}; STATE=${STATE:-video}; GPUS=${GPUS:-4}; PER_GPU=${PER_GPU:-2
 STEPS=${STEPS:-3000}; SEEDS=${SEEDS:-"0 1 2"}; ARMS=${ARMS:-"random filter_only balance_only curated"}
 LOADER=${LOADER_WORKERS:-6}
 mkdir -p logs
+# Fail fast instead of silently training on the CPU.
+python -c "import torch, sys; ok = torch.cuda.is_available(); print(f'torch {torch.__version__} cuda {torch.version.cuda} available={ok} gpus={torch.cuda.device_count()}'); sys.exit(0 if ok else 1)" \
+  || { echo "No GPU visible to torch inside the container; not starting training."; exit 1; }
 slots=$((GPUS * PER_GPU)); i=0
 declare -A name_of=()
 failed=()
@@ -34,7 +37,7 @@ for seed in $SEEDS; do
     log="logs/${RUN}_${arm}_s${seed}.log"
     echo "launch $arm seed $seed on GPU $gpu -> $log"
     CUDA_VISIBLE_DEVICES=$gpu python src/main.py train --run "$RUN" --state "$STATE" --arm "$arm" \
-      --seed "$seed" --steps "$STEPS" --loader-workers "$LOADER" > "$log" 2>&1 &
+      --seed "$seed" --steps "$STEPS" --loader-workers "$LOADER" --device cuda > "$log" 2>&1 &
     name_of[$!]="${arm}_s${seed}"
     i=$((i + 1))
   done
