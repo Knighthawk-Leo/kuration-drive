@@ -342,7 +342,7 @@ def _validated(spec: dict, name: str) -> dict:
     try:
         return recipes.normalize({**spec, "name": name})
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @app.post("/api/recipes")
@@ -505,7 +505,7 @@ def _store_model(mid: int, out: Path, data: bytes) -> dict:
                     continue
                 (out / fname).write_bytes(tar.extractfile(member).read())
     except tarfile.TarError as e:
-        raise HTTPException(400, f"not a tar archive: {e}")
+        raise HTTPException(400, f"not a tar archive: {e}") from e
     if not any(out.glob("*.safetensors")) and not any(out.glob("*.bin")):
         raise HTTPException(400, "archive has no model.safetensors / pytorch_model.bin")
     metrics = json.loads((out / "metrics.json").read_text()) if (out / "metrics.json").exists() \

@@ -195,10 +195,10 @@ async function loadFaults(reset) {
   $("#tau-corr").value = S.th.tau_corr; $("#tau-lag").value = S.th.tau_lag; $("#min-meas").value = S.th.min_measured;
   $("#v-tau-corr").textContent = fmt(S.th.tau_corr); $("#v-tau-lag").textContent = `${fmt(S.th.tau_lag)} s`; $("#v-min-meas").textContent = S.th.min_measured;
   const rows = data.table;
-  $("#fault-table tbody").innerHTML = rows.map((r) => `<tr><td>${esc(r.group)}</td><td class="num">${r.segments}</td><td class="num">${r.flagged}</td><td class="num ${r.group.startsWith("clean") ? "" : "accent"}">${pct(r.rate, 0)}</td><td class="num">${r.inconclusive}</td><td class="num">${r.segments - r.inconclusive ? pct(r.flagged / (r.segments - r.inconclusive), 0) : "—"}</td></tr>`).join("");
+  $("#fault-table tbody").innerHTML = rows.map((r) => `<tr><td>${esc(r.group)}</td><td class="num">${r.segments}</td><td class="num">${r.flagged}</td><td class="num" style="${r.group.startsWith("clean") ? "" : "color:hsl(var(--success));font-weight:600"}">${pct(r.rate, 0)}</td><td class="num">${r.inconclusive}</td><td class="num">${r.segments - r.inconclusive ? pct(r.flagged / (r.segments - r.inconclusive), 0) : "—"}</td></tr>`).join("");
   chart("fault-chart", {
     type: "bar",
-    data: { labels: rows.map((r) => r.group.split(" (")[0]), datasets: [{ data: rows.map((r) => 100 * r.rate), backgroundColor: rows.map((r) => (r.group.startsWith("clean") ? C.muted : C.accent)), borderRadius: 6 }] },
+    data: { labels: rows.map((r) => r.group.split(" (")[0]), datasets: [{ data: rows.map((r) => 100 * r.rate), backgroundColor: rows.map((r) => (r.group.startsWith("clean") ? C.muted : tok("chart-3"))), borderRadius: 6 }] },
     options: { animation: false, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100, title: { display: true, text: "% flagged (grey = false alarms)" } } } },
   });
   if (reset) await loadDistribution();

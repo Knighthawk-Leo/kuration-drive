@@ -229,7 +229,10 @@ async function showSegment(id) {
   try { tr = await api(`/api/sources/${S.healthSource}/segments/${id}/trace?variant=${S.variant}`); }
   catch (e) { $("#health-detail").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
   $("#health-detail").innerHTML = `
-    <div class="detail-head"><div><h3>${esc(s.external_id)}</h3><div class="muted small" style="margin-top:2px">${esc(s.cause ? causeLabel(s.cause) + " · " : "")}${esc(s.cause_detail || "")}</div></div>${s.verdict ? pill(s.verdict) : ""}</div>
+    <div class="detail-head"><div><h3>${esc(s.external_id)}</h3><div class="muted small" style="margin-top:2px">${S.variant === "clean"
+      ? esc((s.cause ? causeLabel(s.cause) + " · " : "") + (s.cause_detail || ""))
+      : `Fault-bench copy with an injected <b>${esc(S.variant)}</b> fault. The verdict on the right is for the clean recording; the strip below shows how this copy scores.`}</div></div>
+      <span style="display:flex;gap:6px">${S.variant !== "clean" ? `<span class="pill fault">Injected: ${esc(S.variant)}</span>` : ""}${s.verdict ? pill(s.verdict) : ""}</span></div>
     <div class="kv"><span>median r <b>${fmt(s.median_corr)}</b></span><span>median lag <b>${fmt(s.median_lag_s)} s</b></span><span>measured windows <b>${s.n_measured ?? "—"}/${s.n_windows ?? "—"}</b></span>
     <label class="inline" style="margin-left:auto">View as <select id="variant">${variants.map((v) => `<option ${v === S.variant ? "selected" : ""} value="${v}">${v === "clean" ? "clean logs" : v}</option>`).join("")}</select></label></div>
     <div class="chart-box"><canvas id="trace-chart"></canvas></div>
