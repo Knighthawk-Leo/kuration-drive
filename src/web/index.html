@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curation Explorer · kuration-drive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">kuration<span>·</span>drive</div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="overview">Overview</button>
+      <button class="tab" data-view="segments">Segments</button>
+      <button class="tab" data-view="faults">Fault detection</button>
+      <button class="tab" data-view="arms">Arms &amp; training</button>
+      <button class="tab" data-view="architecture">Architecture</button>
+    </nav>
+    <div class="pickers">
+      <label class="inline">run <select id="run"></select></label>
+      <label class="inline">state <select id="state"></select></label>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view active" id="view-overview">
+      <div class="hero">
+        <div class="card">
+          <h1>Keep the clips where the car did what the logs say, and give rare manoeuvres a fair share.</h1>
+          <p class="muted">A Kuration SDK plugin for real driving logs (comma2k19). For every 2&nbsp;s window it compares the yaw rate <b>implied by the actions</b> (CAN steering + speed through a bicycle model) with the yaw rate <b>observed in the state</b> (camera optical flow, or the IMU gyro). Segments whose actions and motion disagree are filtered out, and the rest is stratified so curves, lane changes and braking are no longer drowned out by straight highway.</p>
+          <ol class="steps muted">
+            <li><b class="accent">drive/ego-motion</b> transform: per-window r, lag and gain between action yaw and observed yaw</li>
+            <li><b class="accent">drive/segment-verdict</b> filter: CONSISTENT / INCONSISTENT / INCONCLUSIVE per segment, thresholds tuned on clean data</li>
+            <li><b class="accent">drive/maneuver-balance</b>: equal windows per yaw-rate range plus rare-event strata</li>
+          </ol>
+        </div>
+        <div class="card" id="run-card"></div>
+      </div>
+      <div class="grid cols-4" id="tiles"></div>
+      <div class="grid cols-2" style="margin-top:16px" id="overview-charts"></div>
+    </section>
+
+    <!-- ================= SEGMENTS ================= -->
+    <section class="view" id="view-segments">
+      <div class="section-head">
+        <div>
+          <h2>Segments</h2>
+          <div class="muted">One-minute segments with their verdict. View any training-pool segment clean or with an injected fault.</div>
+        </div>
+        <label class="inline">view as
+          <select id="seg-fault"><option value="none">clean</option></select>
+        </label>
+      </div>
+      <div class="split">
+        <div class="card">
+          <div class="table-wrap">
+            <table id="seg-table">
+              <thead><tr><th>segment</th><th>split</th><th>verdict</th><th class="num">r</th><th class="num">lag s</th><th class="num">meas.</th><th>poisoned</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" id="seg-detail"><div class="empty">Select a segment</div></div>
+      </div>
+    </section>
+
+    <!-- ================= FAULTS ================= -->
+    <section class="view" id="view-faults">
+      <div class="section-head">
+        <div>
+          <h2>Fault detection</h2>
+          <div class="muted">Every training-pool segment gets one corrupted copy per fault type. Recall is measured on those copies; false alarms on clean segments the thresholds never saw.</div>
+        </div>
+        <button class="btn ghost" id="reset-th">reset to tuned thresholds</button>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="controls">
+          <div class="control"><div class="top"><span>τ<sub>corr</sub> · min median r</span><b id="v-tau-corr"></b></div><input type="range" id="tau-corr" min="-0.5" max="1" step="0.01"></div>
+          <div class="control"><div class="top"><span>τ<sub>lag</sub> · max |lag − baseline| (s)</span><b id="v-tau-lag"></b></div><input type="range" id="tau-lag" min="0.05" max="1.5" step="0.05"></div>
+          <div class="control"><div class="top"><span>min measured windows</span><b id="v-min-meas"></b></div><input type="range" id="min-meas" min="1" max="20" step="1"></div>
+        </div>
+      </div>
+      <div class="grid cols-2">
+        <div class="card"><h3>Flagged as INCONSISTENT</h3><div class="chart-box"><canvas id="fault-chart"></canvas></div></div>
+        <div class="card"><h3>Per-segment median r (conclusive segments)</h3><div class="chart-box"><canvas id="dist-chart"></canvas></div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="table-wrap"><table id="fault-table"><thead><tr><th>group</th><th class="num">segments</th><th class="num">flagged</th><th class="num">rate</th><th class="num">inconclusive</th><th class="num">rate of conclusive</th></tr></thead><tbody></tbody></table></div></div>
+    </section>
+
+    <!-- ================= ARMS ================= -->
+    <section class="view" id="view-arms">
+      <div class="section-head">
+        <div>
+          <h2>Arms &amp; training</h2>
+          <div class="muted">Four selections of the same size from the same poisoned pool, each built by a Kuration pipeline. Then the same steering CNN is trained on each one, with the same number of steps.</div>
+        </div>
+      </div>
+      <div class="grid cols-2">
+        <div class="card"><h3>Composition of each arm</h3><div class="chart-box"><canvas id="comp-chart"></canvas></div></div>
+        <div class="card" id="ab-card"></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="table-wrap"><table id="comp-table"><thead><tr><th>arm</th><th class="num">windows</th><th class="num">faulty %</th><th class="num">curve %</th><th class="num">lane change %</th><th class="num">hard brake %</th><th class="num">mean |yaw| °/s</th></tr></thead><tbody></tbody></table></div></div>
+    </section>
+
+    <!-- ================= ARCHITECTURE ================= -->
+    <section class="view" id="view-architecture">
+      <div class="section-head"><div><h2>Architecture</h2><div class="muted">Where each piece runs and which parts are new SDK components.</div></div></div>
+      <div class="arch"><img src="/architecture.svg" alt="kuration-drive architecture diagram"></div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

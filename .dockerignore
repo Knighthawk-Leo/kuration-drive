@@ -1,0 +1,10 @@
+data/
+artifacts/
+results/runs/
+**/__pycache__/
+**/.pytest_cache/
+**/.hypothesis/
+.git/
+kuration-sdk-private-release/docs/
+kuration-sdk-private-release/examples/
+kuration-sdk-private-release/tests/

@@ -1,0 +1,30 @@
+# Everything runs in containers; the repo is bind-mounted (pwd -> /workspace), so edits are live.
+#   docker compose build                    # once (or when dependencies change)
+#   docker compose run --rm dev make demo   # laptop pipeline on the demo parquet
+#   docker compose up web                   # Curation Explorer on http://localhost:8000
+x-kdrive: &kdrive
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    args:
+      TORCH_INDEX: ${TORCH_INDEX:-https://download.pytorch.org/whl/cpu}
+  image: kdrive:${KDRIVE_TAG:-cpu}
+  working_dir: /workspace
+  user: "${UID:-1000}:${GID:-1000}"
+  volumes:
+    - .:/workspace
+    - ${DATA_DIR:-./data}:/workspace/data
+  environment:
+    KDRIVE_RUN: ${KDRIVE_RUN:-demo}
+  shm_size: 4gb
+
+services:
+  dev:
+    <<: *kdrive
+    stdin_open: true
+    tty: true
+  web:
+    <<: *kdrive
+    command: uvicorn kdrive.webapp:app --host 0.0.0.0 --port 8000 --reload --reload-dir src
+    ports:
+      - "${WEB_PORT:-8000}:8000"

@@ -1,0 +1,12 @@
+# Kuration SDK (private release). Expected next to this file; see docs/README.md.
+-e ./kuration-sdk-private-release[parquet,methods,stats,cli]
+# this plugin (registers drive/* through the kuration.plugins entry point)
+-e .
+numpy>=1.24
+pyarrow>=15
+scikit-learn>=1.5
+opencv-python-headless>=4.9
+matplotlib>=3.8
+fastapi>=0.110
+uvicorn>=0.29
+pytest>=8

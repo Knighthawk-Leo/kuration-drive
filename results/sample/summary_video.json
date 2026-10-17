@@ -1,0 +1,144 @@
+{
+ "run": "sample",
+ "state": "video",
+ "video": true,
+ "segments": 12,
+ "routes": 4,
+ "thresholds": {
+  "tau_corr": 0.401545070402604,
+  "tau_lag": 0.1,
+  "lag_center": -0.1,
+  "min_measured": 3,
+  "n_clean": 9,
+  "target_far": 0.05
+ },
+ "flow_calibration": {
+  "band_name": "horizon strip",
+  "band": [
+   0.3,
+   0.5,
+   0.1,
+   0.9
+  ],
+  "flow_sign": 1.0,
+  "px_per_rad": 124.0151822942475,
+  "pooled_r_1s_means": 0.9625338422406671,
+  "band_scores": {
+   "far-field (default)": 0.937540389801402,
+   "horizon strip": 0.9625338422406671,
+   "upper half": 0.890613180617505
+  },
+  "segments": 12
+ },
+ "fault_detection": [
+  {
+   "group": "clean_test (false alarms)",
+   "segments": 3.0,
+   "flagged": 0.0,
+   "rate": 0.0,
+   "inconclusive": 0.0
+  },
+  {
+   "group": "clean_pool (false alarms, tuning set)",
+   "segments": 9.0,
+   "flagged": 1.0,
+   "rate": 0.1111111111111111,
+   "inconclusive": 0.0
+  },
+  {
+   "group": "shift_0.25s",
+   "segments": 9.0,
+   "flagged": 9.0,
+   "rate": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "group": "shift_0.5s",
+   "segments": 9.0,
+   "flagged": 9.0,
+   "rate": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "group": "shift_1.0s",
+   "segments": 9.0,
+   "flagged": 9.0,
+   "rate": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "group": "sign_flip",
+   "segments": 9.0,
+   "flagged": 9.0,
+   "rate": 1.0,
+   "inconclusive": 0.0
+  },
+  {
+   "group": "stuck",
+   "segments": 9.0,
+   "flagged": 9.0,
+   "rate": 1.0,
+   "inconclusive": 0.0
+  }
+ ],
+ "recall_all_faults": 1.0,
+ "recall_conclusive": 1.0,
+ "false_alarm_test": 0.0,
+ "arm_composition": [
+  {
+   "arm": "(whole pool)",
+   "windows": 528.0,
+   "pool_windows": 528.0,
+   "faulty_pct": 55.49242424242424,
+   "curve_pct": 8.522727272727273,
+   "lane_pct": 3.0303030303030303,
+   "brake_pct": 0.0,
+   "mean_abs_yaw_deg_s": 1.3347713077337136
+  },
+  {
+   "arm": "random",
+   "windows": 184.0,
+   "pool_windows": 528.0,
+   "faulty_pct": 51.630434782608695,
+   "curve_pct": 9.23913043478261,
+   "lane_pct": 4.3478260869565215,
+   "brake_pct": 0.0,
+   "mean_abs_yaw_deg_s": 1.4311982062730484
+  },
+  {
+   "arm": "filter_only",
+   "windows": 184.0,
+   "pool_windows": 528.0,
+   "faulty_pct": 0.0,
+   "curve_pct": 7.608695652173913,
+   "lane_pct": 4.891304347826087,
+   "brake_pct": 0.0,
+   "mean_abs_yaw_deg_s": 1.2010465445361882
+  },
+  {
+   "arm": "balance_only",
+   "windows": 184.0,
+   "pool_windows": 528.0,
+   "faulty_pct": 52.17391304347826,
+   "curve_pct": 20.108695652173914,
+   "lane_pct": 8.695652173913043,
+   "brake_pct": 0.0,
+   "mean_abs_yaw_deg_s": 2.5496615624582795
+  },
+  {
+   "arm": "curated",
+   "windows": 184.0,
+   "pool_windows": 528.0,
+   "faulty_pct": 0.0,
+   "curve_pct": 7.608695652173913,
+   "lane_pct": 5.434782608695652,
+   "brake_pct": 0.0,
+   "mean_abs_yaw_deg_s": 1.30494751986149
+  }
+ ],
+ "steering_ab": [],
+ "charts": [
+  "fault_detection_video.png",
+  "arm_composition_video.png"
+ ]
+}

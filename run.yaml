@@ -1,0 +1,21 @@
+# Our evaluator-facing commands, run from a fresh checkout. CPU only, about 3-4 minutes.
+# Docker is the recommended way to run everything (see README.md); these are the native equivalents.
+
+setup_commands:
+  - "pip install -r requirements.txt"
+
+run_commands:
+  # downloads the 230 MB comma2k19 demo parquet (64 real segments) on first run, then:
+  # ingest -> drive/ego-motion-imu window scores -> thresholds -> fault detection -> 4 arms -> results/demo/
+  - "python src/main.py demo"
+
+test_commands:
+  - "python -m pytest -q src/tests"
+  - "kur-plugin-check drive"
+
+notes: >-
+  Python 3.11+. Needs the private Kuration SDK at ./kuration-sdk-private-release (installed by
+  requirements.txt; it is not committed). CPU only, no GPU, about 3-4 minutes including the 230 MB
+  download. Results land in results/demo/. The video and GPU training path (Chunk_1, 8.7 GB, A6000)
+  is in the README ("make server-all"); its results are committed under results/chunk1/.
+  The web UI is started with `python src/main.py serve` (http://localhost:8000).

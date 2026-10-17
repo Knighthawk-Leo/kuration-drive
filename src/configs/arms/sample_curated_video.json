@@ -1,0 +1,153 @@
+{
+ "arm": "curated",
+ "state": "video",
+ "n_target": 184,
+ "n_selected": 184,
+ "seed": 7,
+ "window": 40,
+ "stride": 20,
+ "thresholds": {
+  "tau_corr": 0.401545070402604,
+  "tau_lag": 0.1,
+  "lag_center": -0.1,
+  "min_measured": 3,
+  "n_clean": 9,
+  "target_far": 0.05
+ },
+ "pipeline": {
+  "schema": {
+   "name": "comma2k19-drive",
+   "fields": {
+    "action": {
+     "kind": "vector",
+     "dims": [
+      "steer_deg",
+      "speed_mps"
+     ]
+    },
+    "yaw_rate": {
+     "kind": "scalar"
+    },
+    "yaw_abs": {
+     "kind": "scalar"
+    },
+    "curve": {
+     "kind": "scalar"
+    },
+    "lane_change": {
+     "kind": "scalar"
+    },
+    "hard_brake": {
+     "kind": "scalar"
+    }
+   },
+   "media": {
+    "frame": {
+     "kind": "video-frame",
+     "dtype": "uint8",
+     "shape": [
+      120,
+      160,
+      3
+     ],
+     "layout": "HWC",
+     "color_space": "RGB",
+     "timing": "pts",
+     "capabilities": {
+      "streaming": true,
+      "variable_frame_rate": false,
+      "seeking": true
+     }
+    }
+   },
+   "sample_hz": 20.0
+  },
+  "strategy": {
+   "name": "pipeline",
+   "define": {
+    "curve_rate": {
+     "source": "curve",
+     "reduce": "rate"
+    },
+    "lane_rate": {
+     "source": "lane_change",
+     "reduce": "rate"
+    },
+    "brake_rate": {
+     "source": "hard_brake",
+     "reduce": "rate"
+    },
+    "yaw_abs_mean": {
+     "source": "yaw_abs",
+     "reduce": "mean"
+    }
+   },
+   "filters": [
+    {
+     "type": "drive/segment-verdict",
+     "feature_space": [
+      "ego_corr",
+      "ego_lag_s",
+      "ego_measured"
+     ],
+     "tau_corr": 0.401545070402604,
+     "tau_lag": 0.1,
+     "min_measured": 3,
+     "lag_center": -0.1,
+     "window_corr": 0.0
+    }
+   ],
+   "selection": {
+    "method": "drive/stratified",
+    "metric": "yaw_abs_mean",
+    "edges": [
+     0.008726646259971648,
+     0.017453292519943295,
+     0.03490658503988659,
+     0.06981317007977318
+    ],
+    "flags": [
+     "brake_rate",
+     "lane_rate"
+    ]
+   }
+  },
+  "output": null,
+  "segmenter": {
+   "window": 40,
+   "stride": 20,
+   "unit": "steps"
+  },
+  "options": {
+   "workers": 1,
+   "on_error": "skip",
+   "seed": 0,
+   "streaming": false,
+   "resume": false,
+   "sample_hz": null,
+   "progress": null,
+   "executor": "local",
+   "memory_budget": null,
+   "batch_size": 1024,
+   "checkpoint_dir": null,
+   "spill_dir": null,
+   "approximation": "exact",
+   "max_in_flight": 2,
+   "mode": null,
+   "overrides": []
+  },
+  "sources": [
+   "b0c9d2329ad1606b__2018-07-27--06-03-57__10.npz-74d643607e95",
+   "b0c9d2329ad1606b__2018-07-27--06-03-57__11.npz-e3914f896b64",
+   "b0c9d2329ad1606b__2018-07-27--06-03-57__3.npz-d134e23af5ca",
+   "b0c9d2329ad1606b__2018-07-27--06-50-48__10__sign_flip.npz-878d343d7130",
+   "b0c9d2329ad1606b__2018-07-27--06-50-48__11__stuck.npz-5edde6ac473a",
+   "b0c9d2329ad1606b__2018-07-27--06-50-48__12__shift_0.5s.npz-30a279acf396",
+   "b0c9d2329ad1606b__2018-07-29--11-17-20__3__shift_1.0s.npz-b01c5af59bb9",
+   "b0c9d2329ad1606b__2018-07-29--11-17-20__4__shift_0.25s.npz-c47065ad47ea",
+   "b0c9d2329ad1606b__2018-07-29--11-17-20__5.npz-ad133c433165"
+  ],
+  "expectations": {},
+  "metadata": {}
+ }
+}

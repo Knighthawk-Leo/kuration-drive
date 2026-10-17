@@ -1,0 +1,14 @@
+# A6000 server overlay:
+#   export TORCH_INDEX=https://download.pytorch.org/whl/cu128 KDRIVE_TAG=cuda DATA_DIR=/data/comma2k19
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml build
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml run --rm dev make server-all
+services:
+  dev:
+    shm_size: 32gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

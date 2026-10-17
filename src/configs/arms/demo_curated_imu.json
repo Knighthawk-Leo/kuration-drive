@@ -1,0 +1,176 @@
+{
+ "arm": "curated",
+ "state": "imu",
+ "n_target": 1049,
+ "n_selected": 1049,
+ "seed": 7,
+ "window": 40,
+ "stride": 20,
+ "thresholds": {
+  "tau_corr": 0.7514271646959285,
+  "tau_lag": 0.1,
+  "lag_center": -0.1,
+  "min_measured": 3,
+  "n_clean": 48,
+  "target_far": 0.05
+ },
+ "pipeline": {
+  "schema": {
+   "name": "comma2k19-drive",
+   "fields": {
+    "action": {
+     "kind": "vector",
+     "dims": [
+      "steer_deg",
+      "speed_mps"
+     ]
+    },
+    "yaw_rate": {
+     "kind": "scalar"
+    },
+    "yaw_abs": {
+     "kind": "scalar"
+    },
+    "curve": {
+     "kind": "scalar"
+    },
+    "lane_change": {
+     "kind": "scalar"
+    },
+    "hard_brake": {
+     "kind": "scalar"
+    }
+   },
+   "sample_hz": 20.0
+  },
+  "strategy": {
+   "name": "pipeline",
+   "define": {
+    "curve_rate": {
+     "source": "curve",
+     "reduce": "rate"
+    },
+    "lane_rate": {
+     "source": "lane_change",
+     "reduce": "rate"
+    },
+    "brake_rate": {
+     "source": "hard_brake",
+     "reduce": "rate"
+    },
+    "yaw_abs_mean": {
+     "source": "yaw_abs",
+     "reduce": "mean"
+    }
+   },
+   "filters": [
+    {
+     "type": "drive/segment-verdict",
+     "feature_space": [
+      "ego_corr",
+      "ego_lag_s",
+      "ego_measured"
+     ],
+     "tau_corr": 0.7514271646959285,
+     "tau_lag": 0.1,
+     "min_measured": 3,
+     "lag_center": -0.1,
+     "window_corr": 0.0
+    }
+   ],
+   "selection": {
+    "method": "drive/stratified",
+    "metric": "yaw_abs_mean",
+    "edges": [
+     0.008726646259971648,
+     0.017453292519943295,
+     0.03490658503988659,
+     0.06981317007977318
+    ],
+    "flags": [
+     "brake_rate",
+     "lane_rate"
+    ]
+   }
+  },
+  "output": null,
+  "segmenter": {
+   "window": 40,
+   "stride": 20,
+   "unit": "steps"
+  },
+  "options": {
+   "workers": 1,
+   "on_error": "skip",
+   "seed": 0,
+   "streaming": false,
+   "resume": false,
+   "sample_hz": null,
+   "progress": null,
+   "executor": "local",
+   "memory_budget": null,
+   "batch_size": 1024,
+   "checkpoint_dir": null,
+   "spill_dir": null,
+   "approximation": "exact",
+   "max_in_flight": 2,
+   "mode": null,
+   "overrides": []
+  },
+  "sources": [
+   "b0c9d2329ad1606b__2018-07-27--06-03-57__10.npz-77ad3ef8396b",
+   "b0c9d2329ad1606b__2018-07-27--06-03-57__4.npz-921c30548f9b",
+   "b0c9d2329ad1606b__2018-07-27--06-03-57__7.npz-8adb9b4f2b87",
+   "b0c9d2329ad1606b__2018-07-27--06-50-48__10.npz-fda107b1e3d7",
+   "b0c9d2329ad1606b__2018-07-27--06-50-48__13.npz-7c2ba6a6a330",
+   "b0c9d2329ad1606b__2018-07-27--06-50-48__8.npz-15cbe7d6a8b3",
+   "b0c9d2329ad1606b__2018-07-29--11-17-20__4.npz-5213eeede58e",
+   "b0c9d2329ad1606b__2018-07-29--11-17-20__7.npz-152ce1f487d6",
+   "b0c9d2329ad1606b__2018-07-29--12-02-42__29.npz-4bd8c03a4b87",
+   "b0c9d2329ad1606b__2018-07-29--16-37-17__4.npz-597109dbfc7c",
+   "b0c9d2329ad1606b__2018-07-29--16-37-17__5.npz-e59b9c2dc5ed",
+   "b0c9d2329ad1606b__2018-07-30--13-03-07__15.npz-37c282239d60",
+   "b0c9d2329ad1606b__2018-07-30--13-03-07__18.npz-ec7618db7436",
+   "b0c9d2329ad1606b__2018-07-30--13-03-07__22.npz-fc1bc659bc50",
+   "b0c9d2329ad1606b__2018-07-30--13-44-30__12.npz-2613495a6386",
+   "b0c9d2329ad1606b__2018-07-30--13-44-30__15.npz-200f44d31980",
+   "b0c9d2329ad1606b__2018-07-30--13-44-30__8.npz-baacb06d5e4f",
+   "b0c9d2329ad1606b__2018-07-31--20-50-28__13.npz-b223613d7e3c",
+   "b0c9d2329ad1606b__2018-07-31--20-50-28__7.npz-4dc60db9a169",
+   "b0c9d2329ad1606b__2018-08-01--21-13-49__10.npz-d6a4b76adc43",
+   "b0c9d2329ad1606b__2018-08-01--21-13-49__13.npz-b2fe9d9d29d5",
+   "b0c9d2329ad1606b__2018-08-01--21-13-49__6.npz-64e6e759cc4d",
+   "b0c9d2329ad1606b__2018-08-01--21-13-49__9.npz-f0c2d501196e",
+   "b0c9d2329ad1606b__2018-08-02--08-34-47__31.npz-86f8111b2c2e",
+   "b0c9d2329ad1606b__2018-08-02--08-34-47__34.npz-542fff00606c",
+   "b0c9d2329ad1606b__2018-08-02--08-34-47__37.npz-1e5abe6653b9",
+   "b0c9d2329ad1606b__2018-08-02--08-34-47__40.npz-0750083d7ff0",
+   "b0c9d2329ad1606b__2018-08-02--16-41-38__12.npz-9c7a3fadc956",
+   "b0c9d2329ad1606b__2018-08-02--16-41-38__17.npz-778b660c3caf",
+   "b0c9d2329ad1606b__2018-08-02--16-41-38__7__sign_flip.npz-1808d5af81bf",
+   "b0c9d2329ad1606b__2018-08-06--10-04-53__25__stuck.npz-0ba72cb9bf33",
+   "b0c9d2329ad1606b__2018-08-06--10-04-53__30.npz-c0bc97eb6102",
+   "b0c9d2329ad1606b__2018-08-06--10-04-53__33.npz-9139b2b7d60b",
+   "b0c9d2329ad1606b__2018-08-06--10-04-53__36__shift_0.5s.npz-ff832fb09f12",
+   "b0c9d2329ad1606b__2018-08-14--10-32-01__28.npz-48fd22f1fcb5",
+   "b0c9d2329ad1606b__2018-08-14--10-32-01__31.npz-a249c8198480",
+   "b0c9d2329ad1606b__2018-08-14--10-32-01__34.npz-b979524acad5",
+   "b0c9d2329ad1606b__2018-08-14--10-32-01__37.npz-f6f35f19fef9",
+   "b0c9d2329ad1606b__2018-08-14--20-41-07__11.npz-e1b2174529e5",
+   "b0c9d2329ad1606b__2018-08-14--20-41-07__14.npz-1d7e408e63aa",
+   "b0c9d2329ad1606b__2018-08-14--20-41-07__4.npz-ea4f6a4086fb",
+   "b0c9d2329ad1606b__2018-08-14--20-41-07__7.npz-6875e87aa033",
+   "b0c9d2329ad1606b__2018-08-15--09-01-03__16.npz-7d60b4676dd6",
+   "b0c9d2329ad1606b__2018-08-15--09-01-03__19.npz-e531f298bc9f",
+   "b0c9d2329ad1606b__2018-08-15--09-01-03__22__shift_1.0s.npz-7792117c8de6",
+   "b0c9d2329ad1606b__2018-08-17--14-17-47__11.npz-dbf72cb07f32",
+   "b0c9d2329ad1606b__2018-08-17--14-17-47__5.npz-9b81dd9d7e2f",
+   "b0c9d2329ad1606b__2018-08-17--14-17-47__8.npz-5625f416de2f",
+   "b0c9d2329ad1606b__2018-08-17--14-55-39__2.npz-228fc98e7b76",
+   "b0c9d2329ad1606b__2018-08-17--14-55-39__5__shift_0.25s.npz-0a9f212b471e",
+   "b0c9d2329ad1606b__2018-08-17--14-55-39__8.npz-919bf2adb39a"
+  ],
+  "expectations": {},
+  "metadata": {}
+ }
+}

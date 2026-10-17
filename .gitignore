@@ -1,0 +1,13 @@
+# data and heavy intermediates (rebuilt by `make`)
+data/
+artifacts/
+logs/
+# the private SDK is referenced, not committed (see docs/README.md)
+kuration-sdk-private-release/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.hypothesis/
+.venv/
+# keep results small: CSV/PNG/JSON only
+results/**/*.npy

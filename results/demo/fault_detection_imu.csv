@@ -1,0 +1,8 @@
+group,segments,flagged,rate,inconclusive
+clean_test (false alarms),13,0,0.0,1
+"clean_pool (false alarms, tuning set)",51,2,0.0392156862745098,3
+shift_0.25s,51,47,0.9215686274509803,4
+shift_0.5s,51,47,0.9215686274509803,4
+shift_1.0s,51,48,0.9411764705882353,3
+sign_flip,51,48,0.9411764705882353,3
+stuck,51,40,0.7843137254901961,10
