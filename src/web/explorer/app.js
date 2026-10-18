@@ -257,7 +257,7 @@ async function renderArms() {
   const card = $("#ab-card");
   if (!ab.length) {
     card.innerHTML = s && !s.video
-      ? `<h3>Steering A/B</h3><div class="empty">This run has no video (logs only), so there is nothing to train a camera model on. Training runs on a video run, on the A6000:<code>make server-train RUN=chunk1</code></div>`
+      ? `<h3>Steering A/B</h3><div class="empty">This run has no video (logs only), so there is nothing to train a camera model on. Training runs on a video run, on a GPU machine:<code>make server-train RUN=chunk1</code></div>`
       : `<h3>Steering A/B</h3><div class="empty">No training runs for <b>${esc(S.run)}</b> yet (needs a GPU).<code>make server-train RUN=${esc(S.run)}</code></div>`;
     return;
   }

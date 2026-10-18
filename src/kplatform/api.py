@@ -197,6 +197,77 @@ def add_source(body: SourceIn, uid: int = Depends(current_user)):
     return {"source": out, "job": job.to_dict()}
 
 
+MAX_UPLOAD_BYTES = 4 * 1024**3        # 4 GB
+MAX_UPLOAD_SEGMENTS = 60              # a laptop-sized upload; bigger sets go in by path
+
+
+def _check_upload(path: Path, suffix: str) -> tuple[bool, int]:
+    """Validate an uploaded source file -> (has_video, recordings). Raises HTTPException(400)."""
+    if suffix == ".zip":
+        import zipfile
+
+        from kdrive.comma import zip_segments
+        if not zipfile.is_zipfile(path):
+            raise HTTPException(400, "not a valid zip file")
+        with zipfile.ZipFile(path) as zf:
+            n = len(zip_segments(zf))
+        if n == 0:
+            raise HTTPException(400, "no comma2k19 recordings found: expected folders like "
+                                     "<dongle>|<route>/<segment>/ with video.hevc and "
+                                     "global_pose/frame_times")
+        if n > MAX_UPLOAD_SEGMENTS:
+            raise HTTPException(400, f"{n} recordings is more than this deployment accepts by "
+                                     f"upload ({MAX_UPLOAD_SEGMENTS}); add it by path instead")
+        return True, n
+    import pyarrow.parquet as pq
+    try:
+        f = pq.ParquetFile(path)
+    except Exception as e:
+        raise HTTPException(400, f"not a readable parquet file: {e}") from e
+    if not {"segment_id", "log"} <= set(f.schema_arrow.names):
+        raise HTTPException(400, "not a comma2k19 demo parquet (needs segment_id and log columns)")
+    return False, f.metadata.num_rows
+
+
+@app.post("/api/sources/upload")
+async def upload_source(name: str = Form(...), bench: bool = Form(True),
+                        file: UploadFile = File(...), uid: int = Depends(current_user)):
+    """Upload a comma2k19 zip (video + logs) or demo parquet (logs only) and ingest it."""
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in {".zip", ".parquet"}:
+        raise HTTPException(400, "upload a comma2k19 .zip or a demo .parquet file")
+    with session() as s:
+        src = Source(owner_id=uid, name=name.strip() or Path(file.filename).stem,
+                     kind="comma2k19-zip" if suffix == ".zip" else "comma2k19-parquet",
+                     uri="", options={"bench": bench, "uploaded": file.filename}, status="uploading")
+        s.add(src)
+        s.flush()
+        sid = src.id
+    path = storage.upload_dir(uid) / f"source{sid}{suffix}"
+    try:
+        size = 0
+        with path.open("wb") as fh:
+            while chunk := await file.read(1 << 20):
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES:
+                    raise HTTPException(413, "file larger than 4 GB")
+                fh.write(chunk)
+        video, n = _check_upload(path, suffix)
+    except Exception:
+        path.unlink(missing_ok=True)
+        with session() as s:
+            s.delete(s.get(Source, sid))
+        raise
+    with session() as s:
+        src = s.get(Source, sid)
+        src.uri, src.status = str(path), "queued"
+        src.options = {**src.options, "video": video, "size_mb": round(size / 1e6, 1)}
+        job = queue.create(s, uid, "ingest_source", {"source_id": sid}, cpus=1, mem_gb=1)
+        out = src.to_dict()
+    queue.dispatch([job])
+    return {"source": out, "job": job.to_dict(), "recordings": n}
+
+
 @app.get("/api/sources/{sid}")
 def get_source(sid: int, uid: int = Depends(current_user)):
     with session() as s:

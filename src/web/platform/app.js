@@ -124,19 +124,61 @@ function onEvent(ev) {
 
 /* ---------------- sources ---------------- */
 const KIND_URI = { "comma2k19-parquet": "data/comma2k19/data/demo-*.parquet", "comma2k19-zip": "https://huggingface.co/datasets/commaai/comma2k19/resolve/main/raw_data/Chunk_1.zip" };
-$("#src-kind").onchange = () => {
-  const zip = $("#src-kind").value === "comma2k19-zip";
-  document.querySelectorAll(".zip-only").forEach((el) => (el.style.display = zip ? "" : "none"));
-  $("#src-uri").value = KIND_URI[$("#src-kind").value];
-  $("#src-name").value = zip ? "comma2k19 chunk 1 sample" : "comma2k19 demo";
-};
+const KIND_NAME = { upload: "kuration-drive sample", "comma2k19-parquet": "comma2k19 demo", "comma2k19-zip": "comma2k19 chunk 1 sample" };
+function syncSourceForm() {
+  const kind = $("#src-kind").value;
+  const show = (sel, on) => document.querySelectorAll(sel).forEach((el) => (el.style.display = on ? "" : "none"));
+  show(".upload-only", kind === "upload");
+  show(".path-only", kind !== "upload");
+  show(".zip-only", kind === "comma2k19-zip");
+  if (KIND_URI[kind]) $("#src-uri").value = KIND_URI[kind];
+  $("#src-name").value = KIND_NAME[kind];
+  $("#src-submit").textContent = kind === "upload" ? "Upload and ingest" : "Add and ingest";
+}
+$("#src-kind").onchange = syncSourceForm;
+
+// XMLHttpRequest instead of fetch, for an upload progress bar.
+function uploadSource(form) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const bar = document.querySelector(".upload-progress");
+    bar.style.display = ""; bar.firstElementChild.style.width = "0%";
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) bar.firstElementChild.style.width = `${(100 * e.loaded) / e.total}%`; };
+    xhr.onload = () => {
+      bar.style.display = "none";
+      let body = {}; try { body = JSON.parse(xhr.responseText); } catch (err) { /* not JSON */ }
+      if (xhr.status === 401) { showAuth(); reject(new Error("please log in")); }
+      else if (xhr.status >= 200 && xhr.status < 300) resolve(body);
+      else reject(new Error(body.detail || `upload failed (${xhr.status})`));
+    };
+    xhr.onerror = () => { bar.style.display = "none"; reject(new Error("upload failed: network error")); };
+    xhr.open("POST", "/api/sources/upload");
+    xhr.send(form);
+  });
+}
+
 $("#source-form").onsubmit = async (e) => {
   e.preventDefault(); $("#src-error").textContent = "";
-  const zip = $("#src-kind").value === "comma2k19-zip";
-  const body = { name: $("#src-name").value, kind: $("#src-kind").value, uri: $("#src-uri").value, bench: $("#src-bench").checked };
-  if (zip) Object.assign(body, { video: $("#src-video").checked, routes: +$("#src-routes").value || null, per_route: +$("#src-per-route").value || null });
-  try { await api("/api/sources", { json: body }); toast("source added: ingestion started", true); loadSources(); }
-  catch (err) { $("#src-error").textContent = err.message; }
+  const kind = $("#src-kind").value;
+  const btn = $("#src-submit"); btn.disabled = true;
+  try {
+    if (kind === "upload") {
+      const file = $("#src-file").files[0];
+      if (!file) throw new Error("choose a file to upload");
+      const fd = new FormData();
+      fd.append("name", $("#src-name").value); fd.append("bench", $("#src-bench").checked ? "true" : "false"); fd.append("file", file);
+      const r = await uploadSource(fd);
+      toast(`uploaded ${r.recordings} recordings: ingestion started`, true);
+      $("#src-file").value = "";
+    } else {
+      const body = { name: $("#src-name").value, kind, uri: $("#src-uri").value, bench: $("#src-bench").checked };
+      if (kind === "comma2k19-zip") Object.assign(body, { video: $("#src-video").checked, routes: +$("#src-routes").value || null, per_route: +$("#src-per-route").value || null });
+      await api("/api/sources", { json: body });
+      toast("source added: ingestion started", true);
+    }
+    loadSources();
+  } catch (err) { $("#src-error").textContent = err.message; }
+  finally { btn.disabled = false; }
 };
 async function loadSources() {
   S.sources = await api("/api/sources");
@@ -330,7 +372,7 @@ async function loadDatasets() {
       <a class="btn ghost small" href="/api/datasets/${d.id}/files/datasheet.json">datasheet.json</a>
       ${src && src.video ? `<button class="btn small" id="bundle-btn">Export training bundle</button>${ds.bundle ? `<a class="btn ghost small" href="/api/datasets/${d.id}/bundle.tar">bundle.tar</a>` : ""}` : `<span class="muted small" style="align-self:center">Logs-only source: no camera model can be trained on it.</span>`}
     </div>
-    ${ds.bundle ? `<p class="muted" style="font-size:13px">On the A6000: untar into <code>bundles/</code>, then <code>make train-bundle BUNDLE=dataset${d.id}</code> in the GPU container, and upload the resulting <code>dataset${d.id}-model.tgz</code> on the Models page.</p>` : ""}
+    ${ds.bundle ? `<p class="muted" style="font-size:13px">On a GPU machine: untar into <code>bundles/</code>, then <code>make train-bundle BUNDLE=dataset${d.id}</code> in the GPU container, and upload the resulting <code>dataset${d.id}-model.tgz</code> on the Models page.</p>` : ""}
     ${ds.shards ? `<p class="muted" style="font-size:13px">Kuration shards: ${ds.shards.shards} shard(s), ${ds.shards.selected} windows.</p>` : ""}
     <pre class="box">${esc(JSON.stringify({ recipe: ds.recipe, thresholds: ds.thresholds, verdicts_in_pool: ds.verdicts_in_pool }, null, 1))}</pre>` :
     d.status === "failed" ? `<pre class="box">${esc(ds.error || "failed")}</pre>` : `<div class="empty">Building. This updates live.</div>`}`;
@@ -345,7 +387,7 @@ async function loadModels() {
   $("#m-dataset").innerHTML = `<option value="">(none)</option>` + datasets.map((d) => `<option value="${d.id}">#${d.id} ${esc(d.name)}</option>`).join("");
   $("#hf-state").innerHTML = me.has_hf_token ? '<span class="pill ok">Token saved</span>' : '<span class="pill na">No token</span>';
   const list = $("#model-list");
-  if (!models.length) { list.innerHTML = `<div class="empty">No models yet. Upload one trained on the A6000.</div>`; return; }
+  if (!models.length) { list.innerHTML = `<div class="empty">No models yet. Upload one trained from a dataset bundle.</div>`; return; }
   list.innerHTML = models.map((m) => `<div class="item" style="cursor:default"><div class="top"><b>${esc(m.name)}</b>${pill(m.status)}</div>
     <div class="sub">#${m.id}${m.dataset_id ? ` · dataset #${m.dataset_id}` : ""} · MAE <b>${fmt(m.metrics.mae_deg)}°</b> · curves <b>${fmt(m.metrics.mae_curve_deg)}°</b> · straights <b>${fmt(m.metrics.mae_straight_deg)}°</b></div>
     ${m.hf_url ? `<div class="sub"><a href="${esc(m.hf_url)}" target="_blank" rel="noopener">${esc(m.hf_repo)}</a></div>` : `

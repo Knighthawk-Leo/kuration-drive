@@ -17,3 +17,7 @@ storage/
 bundles/
 *-model.tgz
 *-light.tgz
+
+# sample data for the demo: rebuilt with `make sample-data` (see samples/README.md)
+samples/*
+!samples/README.md

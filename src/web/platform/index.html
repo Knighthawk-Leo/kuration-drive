@@ -58,7 +58,7 @@
       </nav>
       <div class="hdr-r">
         <span class="status-chip" title="live updates over WebSocket"><span class="live-dot" id="live-dot"></span><span id="live-label">Offline</span></span>
-        <a class="btn ghost" href="/explorer/" title="Results of CLI runs, such as the A6000 chunk1 run"><svg class="ic"><use href="#i-terminal"/></svg>CLI runs</a>
+        <a class="btn ghost" href="/explorer/" title="Results of command-line runs"><svg class="ic"><use href="#i-terminal"/></svg>CLI runs</a>
         <button class="ibtn" id="theme-toggle" aria-label="Toggle dark theme"><svg class="ic"><use href="#i-moon"/></svg></button>
         <span class="avatar" id="avatar" title=""></span>
         <button class="ibtn" id="logout" aria-label="Log out" title="Log out"><svg class="ic"><use href="#i-logout"/></svg></button>
@@ -73,22 +73,25 @@
           <div class="card flush">
             <div class="panel-h"><h3><svg class="ic"><use href="#i-plus"/></svg>Add a source</h3></div>
             <form class="form panel-b" id="source-form">
-              <label>Name <input type="text" id="src-name" value="comma2k19 demo" required></label>
+              <label>Name <input type="text" id="src-name" value="kuration-drive sample" required></label>
               <label>Kind
                 <select id="src-kind">
-                  <option value="comma2k19-parquet">comma2k19 demo parquet (64 segments, logs only)</option>
-                  <option value="comma2k19-zip">comma2k19 chunk zip (video + logs)</option>
+                  <option value="upload">Upload a file (.zip or .parquet)</option>
+                  <option value="comma2k19-parquet">comma2k19 demo parquet on the server (64 segments, logs only)</option>
+                  <option value="comma2k19-zip">comma2k19 chunk zip by path or URL (video + logs)</option>
                 </select>
               </label>
-              <label>Location <input type="text" id="src-uri" value="data/comma2k19/data/demo-*.parquet"></label>
+              <label class="upload-only"><span>File <span class="hint">a comma2k19 zip, e.g. samples/kuration-drive-sample.zip</span></span><input type="file" id="src-file" accept=".zip,.parquet"></label>
+              <label class="path-only" style="display:none">Location <input type="text" id="src-uri" value="data/comma2k19/data/demo-*.parquet"></label>
               <div class="row zip-only" style="display:none">
                 <label>Routes <input type="number" id="src-routes" min="1" value="4"></label>
                 <label>Segments per route <input type="number" id="src-per-route" min="1" value="3"></label>
               </div>
               <label class="check zip-only" style="display:none"><input type="checkbox" id="src-video" checked> Decode video (optical-flow state signal)</label>
               <label class="check"><input type="checkbox" id="src-bench" checked> Run the fault bench (labelled faults, to measure detection)</label>
+              <div class="bar upload-progress" style="display:none"><div style="width:0%"></div></div>
               <div class="error" id="src-error"></div>
-              <div class="form-actions"><button class="btn" type="submit">Add and ingest</button></div>
+              <div class="form-actions"><button class="btn" type="submit" id="src-submit">Upload and ingest</button></div>
             </form>
           </div>
           <div class="card flush">
@@ -171,7 +174,7 @@
 
       <!-- MODELS -->
       <section class="view" id="view-models">
-        <div class="section-head"><div><h2>Models</h2><div class="sub">Train on the A6000 from an exported bundle, upload the result here, and publish it to Hugging Face.</div></div></div>
+        <div class="section-head"><div><h2>Models</h2><div class="sub">Train on a GPU machine from an exported bundle, upload the result here, and publish it to Hugging Face.</div></div></div>
         <div class="split">
           <div style="display:flex;flex-direction:column;gap:16px">
             <div class="card flush">

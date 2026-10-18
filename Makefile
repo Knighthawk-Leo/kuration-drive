@@ -11,7 +11,7 @@ PER_GPU ?= 2
 STEPS   ?= 3000
 CHUNK1_URL = https://huggingface.co/datasets/commaai/comma2k19/resolve/main/raw_data/Chunk_1.zip
 
-.PHONY: help demo test web sample server-download server-prepare server-features server-train \
+.PHONY: help demo test web sample sample-data server-download server-prepare server-features server-train \
         server-evaluate server-all server-pack train-bundle smoke-train clean-run
 
 help:
@@ -35,6 +35,9 @@ sample: ## laptop: 12 real video segments pulled from the remote zip (~450 MB), 
 	$(PY) detect --run sample --state video
 	$(PY) arms --run sample --state video
 	$(PY) evaluate --run sample --state video
+
+sample-data: ## build samples/kuration-drive-sample.zip (15 real recordings, ~12 MB) to upload in the UI
+	python src/scripts/make_sample.py
 
 smoke-train: ## laptop: 40 CPU steps on the sample run, to check the training script end to end
 	$(PY) train --run sample --state video --arm curated --seed 0 --steps 40 --batch 16 --loader-workers 2 \
@@ -68,9 +71,10 @@ server-all: server-prepare server-features server-train server-evaluate ## every
 
 BUNDLE ?= dataset1
 SEED   ?= 0
-train-bundle: ## GPU: train on a platform training bundle untarred in bundles/ -> $(BUNDLE)-model.tgz
+BATCH  ?= 256
+train-bundle: ## train on a platform training bundle untarred in bundles/ -> $(BUNDLE)-model.tgz (laptop demo: STEPS=150 BATCH=32)
 	$(PY) train --artifacts bundles --run $(BUNDLE) --arm $(BUNDLE) --state video --seed $(SEED) \
-	    --steps $(STEPS) --results bundles/results
+	    --steps $(STEPS) --batch $(BATCH) --loader-workers 4 --results bundles/results
 	tar czf $(BUNDLE)-model.tgz -C bundles/$(BUNDLE)/models $(BUNDLE)_video_s$(SEED)
 	@echo "upload $(BUNDLE)-model.tgz on the platform's Models page"
 

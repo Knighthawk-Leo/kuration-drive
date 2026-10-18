@@ -4,6 +4,7 @@ storage/users/<uid>/sources/<sid>/   a kdrive "run dir": segments/, frames/, fau
 storage/users/<uid>/datasets/<did>/  shards/, manifest.parquet, datasheet.{json,md}
 storage/users/<uid>/models/<mid>/    uploaded weights, config, metrics, model card
 storage/users/<uid>/bundles/         training bundles for the GPU host
+storage/users/<uid>/uploads/         files uploaded as sources (comma2k19 zip or demo parquet)
 storage/users/<uid>/logs/<job>.log   worker container logs
 """
 from __future__ import annotations
@@ -39,6 +40,10 @@ def model_dir(uid: int, mid: int) -> Path:
 
 def bundle_dir(uid: int) -> Path:
     return _mk(user_root(uid) / "bundles")
+
+
+def upload_dir(uid: int) -> Path:
+    return _mk(user_root(uid) / "uploads")
 
 
 def log_path(uid: int, job_id: int) -> Path:
