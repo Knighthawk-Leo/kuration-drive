@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kuration-drive: the idea</title>
+<meta name="description" content="Picking the driving data a self-driving model can actually learn from: the core idea of kuration-drive in three slides.">
+<meta property="og:title" content="kuration-drive: the idea">
+<meta property="og:description" content="Check every driving recording against what really happened, then give rare moments a fair share. Built on AIntropy's Kuration SDK.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f9fb; --card: #ffffff; --line: #e2e8f0; --ink: #121212; --body: #334155; --muted: #64748b;
+    --orange: #ff8800; --orange-ink: #c2410c; --orange-soft: #fff4e6; --orange-line: #ffd8a8;
+    --blue: #2b8bff; --green: #16803c; --green-soft: #ecfdf3; --red: #d92d20; --red-soft: #fef3f2;
+    --display: 'Space Grotesk', Inter, sans-serif; --ui: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-snap-type: y proximity; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--body); font: 400 16px/1.55 var(--ui); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p { margin: 0; }
+
+  .slide { min-height: 100vh; scroll-snap-align: start; display: flex; align-items: center; padding: 60px 56px 64px; }
+  .inner { width: 100%; max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .kicker { font: 600 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--orange-ink); }
+  h1 { font: 600 clamp(26px, 2.9vw, 38px)/1.15 var(--display); color: var(--ink); letter-spacing: -.015em; max-width: 1080px; }
+  .lead { font-size: clamp(15.5px, 1.3vw, 18px); max-width: 900px; color: var(--body); }
+  h3 { font: 600 17px/1.3 var(--ui); color: var(--ink); }
+  .muted { color: var(--muted); }
+  b, strong { color: var(--ink); font-weight: 600; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .card p { font-size: 15px; margin-top: 8px; }
+  .viz { margin-top: 14px; background: var(--bg); border-radius: 8px; padding: 10px 14px; }
+  .viz svg { display: block; width: 100%; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+  /* slide 1 */
+  .bars { display: grid; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: 120px 1fr 44px; align-items: center; gap: 10px; font-size: 13.5px; }
+  .bar-track { height: 12px; background: #eef2f6; border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .bar-row .v { font: 600 13px var(--mono); color: var(--ink); text-align: right; }
+  .origin { background: var(--orange-soft); border: 1px solid var(--orange-line); border-radius: 12px; padding: 20px 24px;
+            display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  .origin .tag { font: 600 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--orange-ink);
+                 border: 1px solid var(--orange-line); background: #fff; border-radius: 6px; padding: 7px 9px; white-space: nowrap; }
+  .origin p { font-size: 15.5px; }
+
+  /* slide 2 */
+  .idea { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; align-items: stretch; }
+  .verdict { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .verdict .viz { margin-top: 0; flex: 1; padding: 8px 12px; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 150px; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px;
+           font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .ok { background: var(--green-soft); color: var(--green); border: 1px solid #abefc6; }
+  .no { background: var(--red-soft); color: var(--red); border: 1px solid #fecdca; }
+  .reasons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--body); }
+  .thinking { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 11px; }
+  .thinking li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 14.5px; }
+  .thinking .n { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center;
+                 font: 600 12px var(--mono); }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .step { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; border: 1px solid var(--line); background: var(--card); color: var(--body); }
+  .step.ours { background: var(--orange-soft); border-color: var(--orange-line); color: var(--orange-ink); }
+  .arrow { color: #94a3b8; font-size: 15px; }
+  .flow-key { font-size: 13px; color: var(--muted); display: flex; gap: 18px; flex-wrap: wrap; }
+  .flow-key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px;
+                           border: 1px solid var(--line); background: var(--card); }
+  .flow-key span.ours::before { background: var(--orange-soft); border-color: var(--orange-line); }
+
+  /* slide 3 */
+  .stat .num { font: 700 clamp(32px, 3.4vw, 44px)/1 var(--display); color: var(--ink); letter-spacing: -.02em; }
+  .stat .num.accent { color: var(--orange-ink); }
+  .stat h3 { margin-top: 8px; }
+  .stat p { font-size: 14px; margin-top: 6px; color: var(--muted); }
+  .results { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; }
+  .chart { display: grid; gap: 12px; margin-top: 14px; }
+  .c-row { display: grid; grid-template-columns: 158px 1fr 62px; gap: 12px; align-items: center; font-size: 14px; }
+  .c-track { position: relative; height: 16px; }
+  .c-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #cbd5e1; }
+  .c-fill.best { background: var(--orange); }
+  .c-err { position: absolute; top: 3px; bottom: 3px; border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); }
+  .c-err::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--ink); }
+  .c-row .v { font: 600 13px var(--mono); color: var(--ink); text-align: right; }
+  .learned { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+  .learned li { font-size: 14.5px; padding-left: 18px; position: relative; }
+  .learned li::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 2px; background: var(--orange); }
+  .limits { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+  /* chrome */
+  .brand { position: fixed; top: 20px; left: 28px; z-index: 10; font: 700 15px var(--display); color: var(--ink); display: flex; gap: 8px; align-items: center; }
+  .brand span { font: 500 13px var(--ui); color: var(--muted); }
+  .nav { position: fixed; right: 24px; bottom: 22px; z-index: 10; display: flex; align-items: center; gap: 6px;
+         background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .nav button { width: 36px; height: 36px; border: 0; border-radius: 7px; background: transparent; color: var(--body); cursor: pointer; display: grid; place-items: center; }
+  .nav button:hover { background: var(--bg); }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav .count { font: 600 13px var(--mono); color: var(--ink); min-width: 44px; text-align: center; }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+  @media (max-width: 900px) {
+    .slide { padding: 64px 18px 92px; }
+    .grid2, .grid3, .idea, .results { grid-template-columns: 1fr; }
+    .origin { grid-template-columns: 1fr; }
+    .c-row { grid-template-columns: 120px 1fr 54px; font-size: 13px; }
+    .bar-row { grid-template-columns: 100px 1fr 40px; }
+    .brand { position: absolute; left: 18px; top: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    html { scroll-snap-type: none; }
+    .nav, .brand { display: none; }
+    .slide { min-height: auto; page-break-after: always; padding: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="brand" aria-hidden="true">kuration-drive <span>· the idea</span></div>
+
+<main>
+<!-- ======================= 1: THE PROBLEM ======================= -->
+<section class="slide" id="s1" aria-roledescription="slide" aria-label="1 of 3: the problem">
+  <div class="inner">
+    <div class="kicker">01 · The problem</div>
+    <h1>Driving models learn cause and effect from recordings, and real recordings often get it wrong.</h1>
+    <p class="lead">A self-driving model, or a world model that simulates driving, learns from recordings: the camera video plus what the driver did. From thousands of them it learns <em>"steer left, and the road swings like this."</em> That only works if the recording tells the truth, and if it shows enough of the moments that matter.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>The log can lie</h3>
+        <p>Sensor clocks drift, wires get swapped, sensors freeze. The video shows a left turn while the steering log says the car went straight. A model trained on that learns the wrong lesson.</p>
+        <div class="viz">
+          <svg viewBox="0 0 400 70" role="img" aria-label="The steering log line is shifted later than what the car actually did">
+            <polyline data-wave="0" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round"/>
+            <polyline data-wave="1.6" fill="none" stroke="var(--orange)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <div class="legend"><span><i style="background:var(--orange)"></i>steering log</span><span><i style="background:var(--blue)"></i>what the car actually did</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The interesting parts are rare</h3>
+        <p>On a highway, most minutes are straight road. Curves, lane changes and hard braking, exactly where models fail, are a small share of the data.</p>
+        <div class="viz bars" role="img" aria-label="Share of 2-second clips in 64 real highway recordings: straight road 55 percent, curves 10, lane changes 6, hard braking 1">
+          <div class="bar-row"><span>Straight road</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:#94a3b8"></div></div><span class="v">55%</span></div>
+          <div class="bar-row"><span>Curves</span><div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--orange)"></div></div><span class="v">10%</span></div>
+          <div class="bar-row"><span>Lane changes</span><div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--orange)"></div></div><span class="v">6%</span></div>
+          <div class="bar-row"><span>Hard braking</span><div class="bar-track"><div class="bar-fill" style="width:1%;background:var(--orange)"></div></div><span class="v">1%</span></div>
+          <div class="legend" style="margin-top:2px">share of 2-second clips, 64 real highway recordings</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="origin">
+      <span class="tag">Starting point</span>
+      <p>AIntropy's <b>Kuration</b> research found that, of all the ways to curate game footage for world models, only one made them better to play: <b>keeping clips where the player's action really caused what happened on screen</b>. But Kuration only understands key presses. The question behind this project: <b>does the same idea work on a real car, with a steering wheel?</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 2: THE IDEA ======================= -->
+<section class="slide" id="s2" aria-roledescription="slide" aria-label="2 of 3: the idea">
+  <div class="inner">
+    <div class="kicker">02 · The idea</div>
+    <h1>Check every recording against what really happened. Then give the rare moments a fair share.</h1>
+
+    <div class="idea">
+      <div class="card">
+        <h3>The check, every 2 seconds</h3>
+        <p>From the steering and speed we work out how fast the car <b>should</b> be turning. The camera, and the car's motion sensor, show how fast it <b>actually</b> turned. If the two move together, the recording can be trusted.</p>
+        <div class="verdict">
+          <div class="viz"><svg viewBox="0 0 400 56" role="img" aria-label="The two lines overlap">
+            <polyline data-wave="0" data-h="16" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round"/>
+            <polyline data-wave="0.12" data-h="16" fill="none" stroke="var(--orange)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg></div>
+          <span class="badge ok">Match: keep</span>
+        </div>
+        <div class="verdict">
+          <div class="viz"><svg viewBox="0 0 400 56" role="img" aria-label="The two lines are out of step">
+            <polyline data-wave="0" data-h="16" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round"/>
+            <polyline data-wave="1.5" data-h="16" fill="none" stroke="var(--orange)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg></div>
+          <span class="badge no">No match: leave out</span>
+        </div>
+        <div class="legend"><span><i style="background:var(--orange)"></i>what the steering says</span><span><i style="background:var(--blue)"></i>what the car actually did</span></div>
+        <p style="margin-top:14px">Every recording gets a verdict, and a reason when it fails:</p>
+        <div class="reasons"><span class="chip">logged late</span><span class="chip">wired backwards</span><span class="chip">frozen sensor</span><span class="chip">too straight to judge</span></div>
+      </div>
+
+      <div class="card">
+        <h3>The thinking behind it</h3>
+        <ol class="thinking">
+          <li><span class="n">1</span><span><b>Use an independent witness.</b> The steering log can't check itself. The camera and the motion sensor record the same drive in a completely different way.</span></li>
+          <li><span class="n">2</span><span><b>Judge a whole minute, not a moment.</b> One 2-second clip is noisy; the typical value across a minute is not.</span></li>
+          <li><span class="n">3</span><span><b>Say "can't tell" honestly.</b> On a straight road there is nothing to compare, so those minutes are marked inconclusive rather than guessed.</span></li>
+          <li><span class="n">4</span><span><b>Clean first, then rebalance.</b> Taking more curves from unchecked data also takes more of the broken curves.</span></li>
+          <li><span class="n">5</span><span><b>Plug in, don't rebuild.</b> The driving-specific checks are an add-on to Kuration. Cutting clips, selecting and writing training files stay Kuration's own.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="flow" aria-label="The pipeline">
+      <span class="step">Driving recordings</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step">Cut into 2-s clips</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step ours">Check against reality</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step ours">Leave out mismatches</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step ours">Fair share of rare moments</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="step">Training data</span>
+    </div>
+    <div class="flow-key"><span>Kuration's own steps</span><span class="ours">Added for driving, as a plug-in</span></div>
+  </div>
+</section>
+
+<!-- ======================= 3: DOES IT WORK ======================= -->
+<section class="slide" id="s3" aria-roledescription="slide" aria-label="3 of 3: does it work">
+  <div class="inner">
+    <div class="kicker">03 · Does it work?</div>
+    <h1>Tested on 188 real recordings, with faults planted on purpose and a fair comparison.</h1>
+
+    <div class="grid3">
+      <div class="card stat">
+        <div class="num">0.89</div>
+        <h3>The camera can measure turning</h3>
+        <p>Camera-measured turning matches the car's motion sensor (1.0 would be perfect).</p>
+      </div>
+      <div class="card stat">
+        <div class="num">86–97%</div>
+        <h3>Broken recordings are caught</h3>
+        <p>of planted sensor faults, by kind, with 1 false alarm in 39 clean recordings.</p>
+      </div>
+      <div class="card stat">
+        <div class="num accent">−19%</div>
+        <h3>The model learns turns better</h3>
+        <p>steering error on curves: curated data vs. the same amount picked at random.</p>
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="card">
+        <h3>Steering error on curves, by training data</h3>
+        <p class="muted" style="font-size:13.5px">Same model, data size and training; degrees, lower is better; whiskers show the spread over 3 runs.</p>
+        <div class="chart" role="img" aria-label="Steering error on curves: random 6.62 degrees, rebalance only 6.27, clean only 5.90, clean then rebalance 5.38">
+          <!-- scale: 0 to 7 degrees -->
+          <div class="c-row"><span>Random pick</span><div class="c-track"><div class="c-fill" style="width:94.6%"></div><div class="c-err" style="left:92.6%;width:3.9%"></div></div><span class="v">6.62°</span></div>
+          <div class="c-row"><span>Rebalance only</span><div class="c-track"><div class="c-fill" style="width:89.6%"></div><div class="c-err" style="left:84.9%;width:9.5%"></div></div><span class="v">6.27°</span></div>
+          <div class="c-row"><span>Clean only</span><div class="c-track"><div class="c-fill" style="width:84.3%"></div><div class="c-err" style="left:80.6%;width:7.3%"></div></div><span class="v">5.90°</span></div>
+          <div class="c-row"><span><b>Clean, then rebalance</b></span><div class="c-track"><div class="c-fill best" style="width:76.8%"></div><div class="c-err" style="left:75.3%;width:3.1%"></div></div><span class="v">5.38°</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>What we learned</h3>
+        <ul class="learned">
+          <li><b>Cleaning alone helps</b>, overall and on curves.</li>
+          <li><b>Rebalancing unchecked data barely helps:</b> it also oversamples the broken curves, the most harmful clips.</li>
+          <li><b>Clean, then rebalance, wins:</b> 19% smaller errors on curves, about ten times the run-to-run spread, with overall accuracy unchanged.</li>
+        </ul>
+        <p class="limits" style="margin-top:14px"><b>Honest limits:</b> one car, one highway; planted faults, while real ones can be subtler; a steering model stands in for a world model; straight-road error rose slightly (1.02° → 1.31°). <b>Next:</b> a world model on the same selections.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="nav" aria-label="Slides">
+  <button id="prev" aria-label="Previous slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+  <span class="count" id="count" aria-live="polite">1 / 3</span>
+  <button id="next" aria-label="Next slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+</nav>
+
+<script>
+  // Draw the small comparison waves: same shape, optional phase shift (data-wave) and height (data-h).
+  document.querySelectorAll("polyline[data-wave]").forEach((pl) => {
+    const svg = pl.ownerSVGElement, [, , w, h] = svg.getAttribute("viewBox").split(" ").map(Number);
+    const phase = parseFloat(pl.dataset.wave), amp = parseFloat(pl.dataset.h || 22), pts = [];
+    for (let i = 0; i <= 80; i++) {
+      const t = i / 80;
+      const y = h / 2 - amp * (0.6 * Math.sin(2 * Math.PI * 1.4 * t - phase) + 0.3 * Math.sin(2 * Math.PI * 3.2 * t - phase));
+      pts.push(`${(6 + (w - 12) * t).toFixed(1)},${y.toFixed(1)}`);
+    }
+    pl.setAttribute("points", pts.join(" "));
+  });
+
+  // Slide navigation: buttons, arrow keys / Page keys / space, and the counter follows scrolling.
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = document.getElementById("count"), prev = document.getElementById("prev"), next = document.getElementById("next");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let current = 0;
+  const go = (i) => { const k = Math.max(0, Math.min(slides.length - 1, i)); slides[k].scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); };
+  const show = (i) => { current = i; count.textContent = `${i + 1} / ${slides.length}`; prev.disabled = i === 0; next.disabled = i === slides.length - 1; };
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) show(slides.indexOf(e.target)); }),
+    { rootMargin: "-50% 0px -50% 0px", threshold: 0 });
+  slides.forEach((s) => io.observe(s));
+  prev.addEventListener("click", () => go(current - 1));
+  next.addEventListener("click", () => go(current + 1));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, textarea, select")) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(current + 1); }
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); go(current - 1); }
+    if (e.key === "Home") { e.preventDefault(); go(0); }
+    if (e.key === "End") { e.preventDefault(); go(slides.length - 1); }
+  });
+  show(0);
+</script>
+</body>
+</html>
