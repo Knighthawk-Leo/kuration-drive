@@ -1,5 +1,5 @@
 # Our evaluator-facing commands, run from a fresh checkout. CPU only, about 3-4 minutes.
-# Docker is the recommended way to run everything (see README.md); these are the native equivalents.
+# Docker is the recommended way to run everything (see docs/RUNNING.md); these are the native equivalents.
 
 setup_commands:
   - "pip install -r requirements.txt"

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 680" width="1220" height="680" role="img" aria-label="How kuration-drive works, in four steps, built on the Kuration SDK">
+<rect width="1220" height="680" fill="#f7f9fb"/>
+<text x="40" y="52" font-size="24" fill="#121212" font-weight="600" text-anchor="start" font-family="'Space Grotesk', Inter, sans-serif">How kuration-drive works</text>
+<text x="40" y="78" font-size="14" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Pick the driving data a self-driving model can actually learn from.</text>
+<rect x="40" y="104" width="258" height="318" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+<circle cx="70" cy="136" r="14" fill="#ff8800"/>
+<text x="70" y="141" font-size="14" fill="#fff" font-weight="700" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">1</text>
+<path d="M304,263.0 h20 m-7,-7 l7,7 l-7,7" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="334" y="104" width="258" height="318" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+<circle cx="364" cy="136" r="14" fill="#ff8800"/>
+<text x="364" y="141" font-size="14" fill="#fff" font-weight="700" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">2</text>
+<path d="M598,263.0 h20 m-7,-7 l7,7 l-7,7" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="628" y="104" width="258" height="318" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+<circle cx="658" cy="136" r="14" fill="#ff8800"/>
+<text x="658" y="141" font-size="14" fill="#fff" font-weight="700" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">3</text>
+<path d="M892,263.0 h20 m-7,-7 l7,7 l-7,7" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="922" y="104" width="258" height="318" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+<circle cx="952" cy="136" r="14" fill="#ff8800"/>
+<text x="952" y="141" font-size="14" fill="#fff" font-weight="700" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">4</text>
+<text x="94" y="141" font-size="16" fill="#121212" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Driving recordings</text>
+<text x="388" y="141" font-size="16" fill="#121212" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Check each recording</text>
+<text x="682" y="141" font-size="16" fill="#121212" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Balance what's left</text>
+<text x="976" y="141" font-size="16" fill="#121212" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Training-ready data</text>
+<text x="60" y="184" font-size="13" fill="#334155" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Every minute of driving has:</text>
+<rect x="64" y="207" width="24" height="18" rx="3" fill="none" stroke="#64748b" stroke-width="1.8"/>
+<circle cx="76" cy="216" r="4.5" fill="none" stroke="#64748b" stroke-width="1.8"/>
+<text x="100" y="214" font-size="13.5" fill="#121212" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Camera video</text>
+<text x="100" y="232" font-size="12" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">what the road looked like</text>
+<circle cx="76" cy="268" r="11" fill="none" stroke="#ff8800" stroke-width="2"/>
+<path d="M65,268 h22 M76,268 v11" stroke="#ff8800" stroke-width="2"/>
+<text x="100" y="266" font-size="13.5" fill="#121212" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Steering and speed</text>
+<text x="100" y="284" font-size="12" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">what the driver did</text>
+<path d="M65,328 q4,-16 20,-14" fill="none" stroke="#2b8bff" stroke-width="2" stroke-linecap="round"/>
+<path d="M81,309 l5,5 l-6,4" fill="none" stroke="#2b8bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="318" font-size="13.5" fill="#121212" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Motion sensor</text>
+<text x="100" y="336" font-size="12" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">how the car really moved</text>
+<text x="60" y="400" font-size="12" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Real cars (comma2k19 dataset)</text>
+<text x="354" y="178" font-size="13" fill="#334155" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Does the car turn the way</text>
+<text x="354" y="196" font-size="13" fill="#334155" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">the steering says it should?</text>
+<rect x="350" y="212" width="188" height="62" rx="6" fill="#f7f9fb"/>
+<polyline points="356.0,244.0 358.9,241.2 361.9,238.6 364.8,236.3 367.7,234.5 370.7,233.3 373.6,232.6 376.5,232.5 379.5,232.9 382.4,233.7 385.3,234.8 388.3,236.0 391.2,237.2 394.1,238.3 397.1,239.1 400.0,239.6 402.9,239.9 405.9,239.8 408.8,239.6 411.7,239.3 414.7,239.0 417.6,238.9 420.5,239.1 423.5,239.7 426.4,240.7 429.3,242.2 432.3,244.1 435.2,246.3 438.1,248.7 441.1,251.1 444.0,253.4 446.9,255.4 449.9,257.0 452.8,258.0 455.7,258.4 458.7,258.1 461.6,257.2 464.5,255.8 467.5,253.9 470.4,251.8 473.3,249.5 476.3,247.3 479.2,245.4 482.1,243.7 485.1,242.4 488.0,241.5 490.9,241.1 493.9,240.9 496.8,241.0 499.7,241.1 502.7,241.3 505.6,241.3 508.5,241.1 511.5,240.5 514.4,239.7 517.3,238.5 520.3,237.2 523.2,235.7 526.1,234.2 529.1,232.9 532.0,231.9" fill="none" stroke="#2b8bff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="356.0,245.7 358.9,242.9 361.9,240.2 364.8,237.8 367.7,235.8 370.7,234.2 373.6,233.3 376.5,232.9 379.5,233.1 382.4,233.7 385.3,234.6 388.3,235.7 391.2,236.8 394.1,237.8 397.1,238.6 400.0,239.2 402.9,239.5 405.9,239.4 408.8,239.2 411.7,238.9 414.7,238.5 417.6,238.3 420.5,238.4 423.5,238.8 426.4,239.6 429.3,240.9 432.3,242.7 435.2,244.8 438.1,247.2 441.1,249.7 444.0,252.1 446.9,254.3 449.9,256.2 452.8,257.5 455.7,258.2 458.7,258.2 461.6,257.7 464.5,256.5 467.5,254.9 470.4,252.9 473.3,250.8 476.3,248.6 479.2,246.6 482.1,244.9 485.1,243.5 488.0,242.5 490.9,241.9 493.9,241.6 496.8,241.6 499.7,241.7 502.7,241.9 505.6,241.9 508.5,241.7 511.5,241.2 514.4,240.4 517.3,239.3 520.3,237.9 523.2,236.3 526.1,234.8 529.1,233.3 532.0,232.1" fill="none" stroke="#ff8800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="562" cy="243" r="10" fill="#21a14a"/>
+<path d="M557.5,243 l3,3.2 l6,-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352" y="290" font-size="12.5" fill="#21a14a" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">They match: keep it</text>
+<rect x="350" y="302" width="188" height="62" rx="6" fill="#f7f9fb"/>
+<polyline points="356.0,334.0 358.9,331.2 361.9,328.6 364.8,326.3 367.7,324.5 370.7,323.3 373.6,322.6 376.5,322.5 379.5,322.9 382.4,323.7 385.3,324.8 388.3,326.0 391.2,327.2 394.1,328.3 397.1,329.1 400.0,329.6 402.9,329.9 405.9,329.8 408.8,329.6 411.7,329.3 414.7,329.0 417.6,328.9 420.5,329.1 423.5,329.7 426.4,330.7 429.3,332.2 432.3,334.1 435.2,336.3 438.1,338.7 441.1,341.1 444.0,343.4 446.9,345.4 449.9,347.0 452.8,348.0 455.7,348.4 458.7,348.1 461.6,347.2 464.5,345.8 467.5,343.9 470.4,341.8 473.3,339.5 476.3,337.3 479.2,335.4 482.1,333.7 485.1,332.4 488.0,331.5 490.9,331.1 493.9,330.9 496.8,331.0 499.7,331.1 502.7,331.3 505.6,331.3 508.5,331.1 511.5,330.5 514.4,329.7 517.3,328.5 520.3,327.2 523.2,325.7 526.1,324.2 529.1,322.9 532.0,321.9" fill="none" stroke="#2b8bff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="356.0,348.4 358.9,347.8 361.9,346.7 364.8,345.0 367.7,343.0 370.7,340.7 373.6,338.3 376.5,336.0 379.5,334.0 382.4,332.2 385.3,330.9 388.3,330.1 391.2,329.6 394.1,329.5 397.1,329.7 400.0,329.9 402.9,330.2 405.9,330.3 408.8,330.1 411.7,329.7 414.7,329.0 417.6,328.0 420.5,326.8 423.5,325.5 426.4,324.3 429.3,323.2 432.3,322.4 435.2,322.1 438.1,322.4 441.1,323.2 444.0,324.6 446.9,326.5 449.9,328.9 452.8,331.6 455.7,334.4 458.7,337.1 461.6,339.6 464.5,341.8 467.5,343.5 470.4,344.6 473.3,345.1 476.3,345.1 479.2,344.6 482.1,343.8 485.1,342.7 488.0,341.5 490.9,340.5 493.9,339.5 496.8,338.9 499.7,338.5 502.7,338.5 505.6,338.6 508.5,339.0 511.5,339.3 514.4,339.6 517.3,339.6 520.3,339.3 523.2,338.6 526.1,337.4 529.1,335.8 532.0,333.7" fill="none" stroke="#ff8800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="562" cy="333" r="10" fill="#e5484d"/>
+<path d="M558,329 l8,8 M566,329 l-8,8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+<text x="352" y="380" font-size="12.5" fill="#e5484d" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">They don't: leave it out</text>
+<line x1="354" y1="396" x2="368" y2="396" stroke="#ff8800" stroke-width="3" stroke-linecap="round"/>
+<text x="374" y="400" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">steering says</text>
+<line x1="462" y1="396" x2="476" y2="396" stroke="#2b8bff" stroke-width="3" stroke-linecap="round"/>
+<text x="482" y="400" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">car really did</text>
+<text x="648" y="178" font-size="13" fill="#334155" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Highway driving is mostly</text>
+<text x="648" y="196" font-size="13" fill="#334155" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">straight, so curves get lost.</text>
+<rect x="654" y="260" width="14" height="92" rx="2" fill="#cbd5e1"/>
+<rect x="673" y="326" width="14" height="26" rx="2" fill="#fdba74"/>
+<rect x="692" y="338" width="14" height="14" rx="2" fill="#ff8800"/>
+<rect x="711" y="344" width="14" height="8" rx="2" fill="#c2410c"/>
+<rect x="730" y="346" width="14" height="6" rx="2" fill="#2b8bff"/>
+<line x1="650" y1="352" x2="748" y2="352" stroke="#e2e8f0"/>
+<text x="699" y="370" font-size="12" fill="#334155" font-weight="600" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">Before</text>
+<rect x="768" y="318" width="14" height="34" rx="2" fill="#cbd5e1"/>
+<rect x="787" y="318" width="14" height="34" rx="2" fill="#fdba74"/>
+<rect x="806" y="318" width="14" height="34" rx="2" fill="#ff8800"/>
+<rect x="825" y="318" width="14" height="34" rx="2" fill="#c2410c"/>
+<rect x="844" y="318" width="14" height="34" rx="2" fill="#2b8bff"/>
+<line x1="764" y1="352" x2="862" y2="352" stroke="#e2e8f0"/>
+<text x="813" y="370" font-size="12" fill="#334155" font-weight="600" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">After</text>
+<rect x="648" y="388" width="10" height="10" rx="2" fill="#cbd5e1"/>
+<text x="663" y="397" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">straight</text>
+<rect x="731.8" y="388" width="10" height="10" rx="2" fill="#ff8800"/>
+<text x="746.8" y="397" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">turns</text>
+<rect x="795.8" y="388" width="10" height="10" rx="2" fill="#2b8bff"/>
+<text x="810.8" y="397" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">braking</text>
+<text x="942" y="178" font-size="13" fill="#334155" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Clean and balanced, saved with</text>
+<text x="942" y="196" font-size="13" fill="#334155" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">a record of how it was made.</text>
+<path d="M1017.0,250 L1051.0,234 L1085.0,250 L1051.0,266 Z" fill="#ffffff" stroke="#ff8800" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M1017.0,262 L1051.0,246 L1085.0,262 L1051.0,278 Z" fill="#ffffff" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M1017.0,274 L1051.0,258 L1085.0,274 L1051.0,290 Z" fill="#ffffff" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="940" y="304" width="222" height="96" rx="8" fill="#fff4e6" stroke="#ffd8a8"/>
+<text x="956" y="342" font-size="30" fill="#ff8800" font-weight="700" text-anchor="start" font-family="'Space Grotesk', Inter, sans-serif">19%</text>
+<text x="1026" y="330" font-size="13" fill="#121212" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">smaller steering</text>
+<text x="1026" y="347" font-size="13" fill="#121212" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">errors on curves</text>
+<text x="956" y="372" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">same amount of data,</text>
+<text x="956" y="388" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">same training, vs. a random pick</text>
+<rect x="40" y="456" width="1140" height="190" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="64" y="492" font-size="16" fill="#121212" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Built on AIntropy's Kuration SDK</text>
+<text x="64" y="516" font-size="13" fill="#334155" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Kuration already knows how to read recordings, cut them into short clips, measure them, pick a subset and write training files.</text>
+<text x="64" y="534" font-size="13" fill="#334155" font-weight="400" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">It was made for video games, so we added the driving-specific pieces as a plug-in, without changing Kuration itself.</text>
+<text x="64" y="574" font-size="12.5" fill="#64748b" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">Kuration does</text>
+<rect x="190" y="555" width="114" height="28" rx="14" fill="#f1f5f9" stroke="#e2e8f0"/>
+<text x="247.0" y="573.5" font-size="12" fill="#334155" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">read recordings</text>
+<rect x="312.0" y="555" width="162" height="28" rx="14" fill="#f1f5f9" stroke="#e2e8f0"/>
+<text x="393.0" y="573.5" font-size="12" fill="#334155" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">cut into 2-second clips</text>
+<rect x="482.0" y="555" width="66" height="28" rx="14" fill="#f1f5f9" stroke="#e2e8f0"/>
+<text x="515.0" y="573.5" font-size="12" fill="#334155" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">measure</text>
+<rect x="556.0" y="555" width="102" height="28" rx="14" fill="#f1f5f9" stroke="#e2e8f0"/>
+<text x="607.0" y="573.5" font-size="12" fill="#334155" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">pick a subset</text>
+<rect x="666.0" y="555" width="144" height="28" rx="14" fill="#f1f5f9" stroke="#e2e8f0"/>
+<text x="738.0" y="573.5" font-size="12" fill="#334155" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">write training files</text>
+<rect x="818.0" y="555" width="186" height="28" rx="14" fill="#f1f5f9" stroke="#e2e8f0"/>
+<text x="911.0" y="573.5" font-size="12" fill="#334155" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">keep a record of every step</text>
+<text x="64" y="614" font-size="12.5" fill="#ff8800" font-weight="600" text-anchor="start" font-family="Inter, 'Segoe UI', Arial, sans-serif">We added</text>
+<rect x="190" y="595" width="114" height="28" rx="14" fill="#fff4e6" stroke="#ffd8a8"/>
+<text x="247.0" y="613.5" font-size="12" fill="#c2410c" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">car-data reader</text>
+<rect x="312.0" y="595" width="102" height="28" rx="14" fill="#fff4e6" stroke="#ffd8a8"/>
+<text x="363.0" y="613.5" font-size="12" fill="#c2410c" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">match checker</text>
+<rect x="422.0" y="595" width="126" height="28" rx="14" fill="#fff4e6" stroke="#ffd8a8"/>
+<text x="485.0" y="613.5" font-size="12" fill="#c2410c" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">keep-or-drop rule</text>
+<rect x="556.0" y="595" width="126" height="28" rx="14" fill="#fff4e6" stroke="#ffd8a8"/>
+<text x="619.0" y="613.5" font-size="12" fill="#c2410c" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">fair-share picker</text>
+<rect x="690.0" y="595" width="204" height="28" rx="14" fill="#fff4e6" stroke="#ffd8a8"/>
+<text x="792.0" y="613.5" font-size="12" fill="#c2410c" font-weight="500" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif">random picker (for comparison)</text>
+</svg>
